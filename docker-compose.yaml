@@ -1,0 +1,19 @@
+services:
+  lottery-fun-backend:
+    image: lottery-fun-backend
+    container_name: lottery-fun-backend
+    restart: always
+    build:
+      context: .
+      dockerfile: api.dockerfile
+    env_file:
+      - .env
+    networks:
+      - lottery-fun
+    ports:
+      - $PORT:$PORT
+
+networks:
+  lottery-fun:
+    name: lottery-fun
+    driver: bridge
