@@ -2,21 +2,21 @@ import { Injectable } from '@nestjs/common';
 import { UserDocument } from '../user/schemas/user.schema';
 import { UserService } from '../user/user.service';
 import { LoginDto } from './dto/login.dto';
-import { ethers, verifyMessage } from 'ethers';
+import { ethers } from 'ethers';
 import { LogService } from '../log/log.service';
 import { JwtService } from '@nestjs/jwt';
 import { CacheManagerService } from '../cache-manager/cache-manager.service';
-import { ConfigService } from '@nestjs/config';
 import { randomBytes } from 'crypto';
-import { isValidEip1271Signature } from '@etherspot/eip1271-verification-util';
+import { verifyMessage } from '@ambire/signature-validator';
+import { ConfigService } from '../config/config.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private userService: UserService,
-    // private jwtService: JwtService,
+    private jwtService: JwtService,
     private cacheManagerService: CacheManagerService,
-    // private configService: ConfigService,
+    private configService: ConfigService,
 
     private readonly logService: LogService,
   ) {}
@@ -31,6 +31,7 @@ export class AuthService {
     user?: UserDocument;
     isSuccess: boolean;
     message?: string;
+    accessToken?: string;
   }> {
     try {
       const nonce = await this.cacheManagerService.get(address);
@@ -44,16 +45,17 @@ export class AuthService {
           message: 'Nonce not found or expired. Please request a new nonce.',
         };
       }
-      const rpcUrl = 'https://sepolia.drpc.org';
-      const hash = ethers.hashMessage(nonce);
-      console.log({ rpcUrl, address, hash, signature, nonce });
-      const isValidSig = await isValidEip1271Signature(
-        [rpcUrl],
-        address,
-        hash,
-        signature,
+
+      const provider = new ethers.providers.JsonRpcProvider(
+        this.configService.ALCHEMY_RPC_URL,
       );
-      console.log('isValidSig', isValidSig);
+
+      const isValidSig = await verifyMessage({
+        signer: address,
+        message: nonce,
+        signature,
+        provider,
+      });
       if (!isValidSig) {
         await this.logService.logError(
           `Signature verification failed for wallet: ${address}`,
@@ -66,12 +68,16 @@ export class AuthService {
       }
 
       const user = await this.userService.firstOrCreate(address, refCode);
+      const accessToken = await this.jwtService.signAsync(user.toJSON());
+
       return {
         isSuccess: true,
+        accessToken,
         user,
       };
     } catch (error) {
-      console.log('error', error);
+      await this.logService.logError(error, 'login');
+      console.log(error);
       throw error;
     }
   }

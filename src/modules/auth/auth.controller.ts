@@ -18,7 +18,6 @@ export class AuthController {
   @Post('login')
   @ApiOperation({ summary: 'User login by signature' })
   async login(@Body() loginDto: LoginDto) {
-    console.log('loginDto', loginDto);
     return await this.authService.login(loginDto);
   }
 }

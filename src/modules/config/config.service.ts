@@ -5,7 +5,7 @@ import { ConfigService as ConfigNestService } from '@nestjs/config';
 @Injectable()
 export class ConfigService {
   public isProduction: boolean;
-  public SECRET_KEY: string;
+  public JWT_SECRET_KEY: string;
 
   // Redis
   public REDIS_HOST: string;
@@ -20,10 +20,13 @@ export class ConfigService {
   public AWS_REGION_NAME: string;
   public AWS_DOMAIN: string;
 
+  // ALCHEMY_RPC_URL
+  public ALCHEMY_RPC_URL: string;
+
   constructor(private configService: ConfigNestService) {
     this.isProduction =
       this.configService.get<NODE_ENV>('NODE_ENV') === NODE_ENV.production;
-    this.SECRET_KEY = this.configService.get<string>('SECRET_KEY', '');
+    this.JWT_SECRET_KEY = this.configService.get<string>('JWT_SECRET_KEY', '');
 
     // Redis
     this.REDIS_HOST =
@@ -47,5 +50,11 @@ export class ConfigService {
       '',
     );
     this.AWS_DOMAIN = this.configService.get<string>('AWS_DOMAIN', '');
+
+    // ALCHEMY_RPC_URL
+    this.ALCHEMY_RPC_URL = this.configService.get<string>(
+      'ALCHEMY_RPC_URL',
+      '',
+    );
   }
 }

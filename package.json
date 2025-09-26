@@ -21,8 +21,8 @@
     "test:e2e:exclude_queue": "EXCLUDE_QUEUE=true jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
+    "@ambire/signature-validator": "^1.5.0",
     "@aws-sdk/client-s3": "^3.821.0",
-    "@etherspot/eip1271-verification-util": "^0.1.2",
     "@nestjs/bullmq": "^11.0.2",
     "@nestjs/cache-manager": "^3.0.1",
     "@nestjs/common": "^11.0.1",
@@ -41,7 +41,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
     "crypto-js": "^4.2.0",
-    "ethers": "^6.13.4",
+    "ethers": "^5.6.5",
     "express-basic-auth": "^1.2.1",
     "ioredis": "^5.6.1",
     "moment": "^2.30.1",

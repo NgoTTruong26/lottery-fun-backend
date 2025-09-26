@@ -81,8 +81,9 @@ export class UserService {
         }
         return newUser;
       });
-      return user;
     }
+
+    return user;
   }
 
   // User points

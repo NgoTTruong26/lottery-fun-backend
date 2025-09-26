@@ -16,6 +16,7 @@ import { LogModule } from './modules/log/log.module';
 import { S3Module } from './modules/s3/s3.module';
 import { UserModule } from './modules/user/user.module';
 import aggregatePaginate from './common/libs/mongoose-aggregate-paginate-v2';
+import { JwtModule } from '@nestjs/jwt';
 
 @Module({
   imports: [
@@ -37,7 +38,17 @@ import aggregatePaginate from './common/libs/mongoose-aggregate-paginate-v2';
         };
       },
     }),
-
+    JwtModule.registerAsync({
+      global: true,
+      imports: [ConfigNestModule],
+      inject: [ConfigNestService],
+      useFactory: (config: ConfigNestService) => {
+        return {
+          global: true,
+          secret: config.get<string>('JWT_SECRET_KEY'),
+        };
+      },
+    }),
     S3Module,
     CacheManagerModule,
     ConfigModule,
