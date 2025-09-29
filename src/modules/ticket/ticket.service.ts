@@ -74,7 +74,7 @@ export class TicketService {
             return {
               updateOne: {
                 filter: {
-                  ticket_id: ticket.id,
+                  ticket_id: ticket.ticket_id,
                   address: ticket.address,
                 },
                 update: {
