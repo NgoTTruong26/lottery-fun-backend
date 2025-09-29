@@ -17,12 +17,17 @@ import { S3Module } from './modules/s3/s3.module';
 import { UserModule } from './modules/user/user.module';
 import aggregatePaginate from './common/libs/mongoose-aggregate-paginate-v2';
 import { JwtModule } from '@nestjs/jwt';
+import { Web3Module } from './modules/web3/web3.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { BullModule } from '@nestjs/bullmq';
+import { JobModule } from './modules/job/job.module';
 
 @Module({
   imports: [
     ConfigNestModule.forRoot({
       envFilePath: '.env',
     }),
+    ...(process.env.EXCLUDE_QUEUE === 'true' ? [] : [ScheduleModule.forRoot()]),
     MongooseModule.forRootAsync({
       imports: [ConfigNestModule],
       inject: [ConfigNestService],
@@ -49,12 +54,30 @@ import { JwtModule } from '@nestjs/jwt';
         };
       },
     }),
+    BullModule.forRootAsync({
+      imports: [ConfigNestModule],
+      inject: [ConfigNestService],
+      useFactory: (config: ConfigNestService) => ({
+        connection: {
+          host: config.get<string>('REDIS_HOST') || 'localhost',
+          port: config.get<number>('REDIS_PORT') || 6379,
+          db: config.get<number>('REDIS_DATABASE') || 0,
+        },
+        defaultJobOptions: {
+          removeOnComplete: true,
+          removeOnFail: true,
+          lifo: false,
+        },
+      }),
+    }),
     S3Module,
     CacheManagerModule,
     ConfigModule,
     LogModule,
     UserModule,
     AuthModule,
+    Web3Module,
+    JobModule,
   ],
   controllers: [AppController],
   providers: [

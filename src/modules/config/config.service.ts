@@ -23,6 +23,11 @@ export class ConfigService {
   // ALCHEMY_RPC_URL
   public ALCHEMY_RPC_URL: string;
 
+  // WEB3
+  public RPC_URL: string;
+  public CONTRACT_ADDRESS: string;
+  public MAX_TICKET_SYNC: number;
+
   constructor(private configService: ConfigNestService) {
     this.isProduction =
       this.configService.get<NODE_ENV>('NODE_ENV') === NODE_ENV.production;
@@ -56,5 +61,13 @@ export class ConfigService {
       'ALCHEMY_RPC_URL',
       '',
     );
+
+    // WEB3
+    this.RPC_URL = this.configService.get<string>('RPC_URL', '');
+    this.CONTRACT_ADDRESS = this.configService.get<string>(
+      'CONTRACT_ADDRESS',
+      '',
+    );
+    this.MAX_TICKET_SYNC = 100;
   }
 }

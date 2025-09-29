@@ -1,0 +1,29 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { HydratedDocument } from 'mongoose';
+import { Options } from 'src/common/config/mongoose.config';
+
+export const TICKET_MODEL = 'tickets';
+
+@Schema(Options)
+export class Ticket {
+  @Prop({ default: null, type: Number })
+  ticket_id: number;
+
+  @Prop({ required: true, type: String })
+  address: string;
+
+  @Prop({ default: null, type: Number })
+  round: number;
+
+  @Prop({ default: null, type: Number })
+  pool_type: number;
+
+  @Prop({ default: null, type: [Number] })
+  picked_numbers: number[];
+
+  @Prop({ default: false, type: Boolean })
+  is_claimed: boolean;
+}
+
+export type TicketDocument = HydratedDocument<Ticket>;
+export const TicketSchema = SchemaFactory.createForClass(Ticket);

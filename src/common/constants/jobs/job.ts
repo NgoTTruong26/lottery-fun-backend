@@ -1,0 +1,2 @@
+export const JOB_PROCESSOR = 'JOB_PROCESSOR';
+export const SYNC_WEB3_TICKET_JOB = 'SYNC_WEB3_TICKET_JOB';
