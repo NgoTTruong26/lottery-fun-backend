@@ -77,7 +77,6 @@ export class Web3Service {
         pType,
         round_id,
       );
-      console.log('ticketsTotal', Number(ticketsTotal));
       return Number(ticketsTotal);
     } catch (error) {
       console.error('Error fetching current round Id:', error);

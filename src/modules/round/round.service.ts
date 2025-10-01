@@ -230,7 +230,7 @@ export class RoundService {
         );
       });
 
-      // this.jobSchedule.calcRoundResultsJob();
+      this.jobSchedule.calcRoundResultsJob();
     } catch (error) {
       console.log(error);
       this.logService.logError(error, 'syncWeb3Rounds');
