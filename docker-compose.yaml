@@ -13,6 +13,18 @@ services:
     ports:
       - $PORT:$PORT
 
+  lottery-fun-job:
+    image: lottery-fun-job
+    container_name: lottery-fun-job
+    restart: always
+    build:
+      context: .
+      dockerfile: job.dockerfile
+    env_file:
+      - .env
+    networks:
+      - lottery-fun
+
 networks:
   lottery-fun:
     name: lottery-fun
