@@ -9,6 +9,7 @@ import {
 import { LogService } from '../log/log.service';
 import { Web3Service } from '../web3/web3.service';
 import { ConfigService } from '../config/config.service';
+import { PoolType } from 'src/common/enums/pooly-type.enum';
 
 @Injectable()
 export class TicketService {
@@ -29,9 +30,28 @@ export class TicketService {
     return this.ticketModel.bulkWrite(bulkUpdate, { session });
   }
 
-  async syncWeb3TicketInfos() {
-    try {
-    } catch (error) {}
+  findOne(query: { [key: string]: any }): Promise<TicketDocument | null> {
+    return this.ticketModel.findOne(query);
+  }
+
+  findOneAndUpdate(
+    query: { [key: string]: any },
+    updateData: { [key: string]: any },
+    session?: ClientSession,
+  ) {
+    return this.ticketModel.findOneAndUpdate(query, updateData, {
+      session,
+    });
+  }
+
+  getUnCheckTicketsByRound(
+    pool_type: PoolType,
+    round_id: number,
+  ): Promise<Array<TicketDocument>> {
+    return this.ticketModel.aggregate([
+      { $match: { is_checked: false, pool_type, round_id } },
+      { $limit: this.configService.MAX_TICKET },
+    ]);
   }
 
   async syncWeb3Tickets() {
@@ -58,7 +78,6 @@ export class TicketService {
         start: lastTicketIdSynced,
         end: endTicketId,
       });
-      console.log({ tickets });
       const session = await this.connection.startSession();
       await session.withTransaction(async () => {
         await this.ticketInfoModel.updateOne(
@@ -80,7 +99,7 @@ export class TicketService {
                 update: {
                   ticket_id: ticket.id,
                   address: ticket.address,
-                  round: ticket.round,
+                  round_id: ticket.round_id,
                   pool_type: ticket.pool_type,
                   picked_numbers: ticket.picked_numbers,
                   is_claimed: ticket.is_claimed,

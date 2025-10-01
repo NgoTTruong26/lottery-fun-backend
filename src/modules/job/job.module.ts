@@ -4,11 +4,13 @@ import { JOB_PROCESSOR } from 'src/common/constants/jobs/job';
 import { TicketModule } from '../ticket/ticket.module';
 import { JobSchedule } from './job.schedule';
 import { JobProcessor } from './job.processor';
+import { RoundModule } from '../round/round.module';
 
 @Module({
   imports: [
     BullModule.registerQueue({ name: JOB_PROCESSOR }),
     forwardRef(() => TicketModule),
+    forwardRef(() => RoundModule),
   ],
   providers: [
     JobSchedule,

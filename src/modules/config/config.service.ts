@@ -27,6 +27,10 @@ export class ConfigService {
   public RPC_URL: string;
   public CONTRACT_ADDRESS: string;
   public MAX_TICKET_SYNC: number;
+  public MAX_ROUND_SYNC: number;
+  public MAX_TICKET: number;
+  public MAX_ROUND: number;
+  public OPERATOR_PRIVATE_KEY: string;
 
   constructor(private configService: ConfigNestService) {
     this.isProduction =
@@ -68,6 +72,13 @@ export class ConfigService {
       'CONTRACT_ADDRESS',
       '',
     );
-    this.MAX_TICKET_SYNC = 100;
+    this.MAX_TICKET_SYNC = 10;
+    this.MAX_ROUND_SYNC = 20;
+    this.MAX_TICKET = 100;
+    this.MAX_ROUND = 100;
+    this.OPERATOR_PRIVATE_KEY = this.configService.get<string>(
+      'OPERATOR_PRIVATE_KEY',
+      '',
+    );
   }
 }

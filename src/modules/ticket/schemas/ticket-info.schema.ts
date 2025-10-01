@@ -6,7 +6,7 @@ export const TICKET_INFO_MODEL = 'ticket-infos';
 
 @Schema(Options)
 export class TicketInfo {
-  @Prop({ default: 0, type: Number })
+  @Prop({ default: 1, type: Number })
   ticket_synced: number;
 }
 

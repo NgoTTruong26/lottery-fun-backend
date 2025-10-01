@@ -1,3 +1,8 @@
+export interface IGetTicket {
+  start: number;
+  end: number;
+}
+
 export interface IParsedTicket {
   owner: string;
   roundId: number;

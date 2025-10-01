@@ -13,7 +13,7 @@ export class Ticket {
   address: string;
 
   @Prop({ default: null, type: Number })
-  round: number;
+  round_id: number;
 
   @Prop({ default: null, type: Number })
   pool_type: number;
@@ -23,6 +23,9 @@ export class Ticket {
 
   @Prop({ default: false, type: Boolean })
   is_claimed: boolean;
+
+  @Prop({ default: false, type: Boolean })
+  is_checked: boolean;
 }
 
 export type TicketDocument = HydratedDocument<Ticket>;

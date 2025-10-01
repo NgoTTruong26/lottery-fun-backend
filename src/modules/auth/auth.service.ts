@@ -23,7 +23,11 @@ export class AuthService {
 
   async getNonce(address: string): Promise<{ nonce: string }> {
     const nonce = randomBytes(16).toString('hex');
-    await this.cacheManagerService.set(address, nonce, 5 * 60 * 1000); // TTL prod 5mins - development 5seconds
+    await this.cacheManagerService.set(
+      address,
+      nonce,
+      this.configService.isProduction ? 5 * 60 : 5,
+    ); // TTL prod 5mins - development 5seconds
     return { nonce };
   }
 
@@ -42,7 +46,7 @@ export class AuthService {
         );
         return {
           isSuccess: false,
-          message: 'Nonce not found or expired. Please request a new nonce.',
+          message: 'Nonce is missing or has expired!',
         };
       }
 
@@ -63,7 +67,7 @@ export class AuthService {
         );
         return {
           isSuccess: false,
-          message: 'Invalid Signature.',
+          message: 'Invalid signature!',
         };
       }
 

@@ -21,6 +21,7 @@ import { Web3Module } from './modules/web3/web3.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BullModule } from '@nestjs/bullmq';
 import { JobModule } from './modules/job/job.module';
+import { RoundModule } from './modules/round/round.module';
 
 @Module({
   imports: [
@@ -78,6 +79,7 @@ import { JobModule } from './modules/job/job.module';
     AuthModule,
     Web3Module,
     JobModule,
+    RoundModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,4 +1,11 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { Public } from 'src/common/decorators/set-metadata.decorator';
 import { AuthService } from './auth.service';
@@ -18,6 +25,14 @@ export class AuthController {
   @Post('login')
   @ApiOperation({ summary: 'User login by signature' })
   async login(@Body() loginDto: LoginDto) {
-    return await this.authService.login(loginDto);
+    const { isSuccess, message, accessToken, user } =
+      await this.authService.login(loginDto);
+    if (!isSuccess) {
+      throw new BadRequestException(message);
+    }
+    return {
+      accessToken,
+      user,
+    };
   }
 }
