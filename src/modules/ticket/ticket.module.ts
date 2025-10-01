@@ -9,6 +9,7 @@ import {
 } from './schemas/ticket-info.schema';
 import { TICKET_MODEL, TicketSchema } from './schemas/ticket.schema';
 import { TicketService } from './ticket.service';
+import { TicketController } from './ticket.controller';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { TicketService } from './ticket.service';
     ConfigModule,
     LogModule,
   ],
+  controllers: [TicketController],
   providers: [TicketService],
   exports: [TicketService],
 })

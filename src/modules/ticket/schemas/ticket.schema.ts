@@ -18,6 +18,9 @@ export class Ticket {
   @Prop({ default: null, type: Number })
   pool_type: number;
 
+  @Prop({ default: null, type: Number })
+  winning_count: number;
+
   @Prop({ default: null, type: [Number] })
   picked_numbers: number[];
 

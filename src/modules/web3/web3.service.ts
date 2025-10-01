@@ -1,53 +1,56 @@
+import { NonceManager } from '@ethersproject/experimental';
 import { Injectable } from '@nestjs/common';
-import Web3, { Contract } from 'web3';
+import { ethers } from 'ethers';
+import { ZERO_ADDRESS } from 'src/common/constants';
 import { abi as LotteryFunContractABI } from 'src/common/contracts/LotteryFunContract.json';
+import { PoolType } from 'src/common/enums/pooly-type.enum';
+import Web3 from 'web3';
 import { ConfigService } from '../config/config.service';
+import { IFinishRound } from './interfaces/finish-round.interface';
+import { IGetRound, IParsedRound } from './interfaces/parsed-round.interface';
 import {
   IGetTicket,
   IParsedTicket,
 } from './interfaces/parsed-ticket.interface';
-import { ZERO_ADDRESS } from 'src/common/constants';
-import { PoolType } from 'src/common/enums/pooly-type.enum';
-import { IGetRound, IParsedRound } from './interfaces/parsed-round.interface';
-import { IFinishRound } from './interfaces/finish-round.interface';
-import { ethers } from 'ethers';
 @Injectable()
 export class Web3Service {
   private web3: Web3;
-  private lotteryFunContract: Contract<typeof LotteryFunContractABI>;
-  private lotteryFunContractAddress: string;
+  private lotteryFunContract: ethers.Contract;
   private operatorAccount: ethers.Wallet;
+  private managedSigner: NonceManager;
+  private provider: ethers.providers.JsonRpcProvider;
+  private lotteryFunContractAddress: string;
 
   constructor(private configService: ConfigService) {
     this.web3 = new Web3(this.configService.RPC_URL);
+
+    this.provider = new ethers.providers.JsonRpcProvider(
+      this.configService.RPC_URL,
+    );
+
     this.operatorAccount = new ethers.Wallet(
       this.configService.OPERATOR_PRIVATE_KEY,
+      this.provider,
     );
 
     this.web3.eth.accounts.wallet.add(this.operatorAccount.privateKey);
     this.web3.eth.defaultAccount = this.operatorAccount.address;
-
     this.lotteryFunContractAddress = this.configService.CONTRACT_ADDRESS;
-    this.lotteryFunContract = new this.web3.eth.Contract(
-      LotteryFunContractABI,
+
+    // Nonce manager wraps your wallet
+    this.managedSigner = new NonceManager(this.operatorAccount);
+
+    this.lotteryFunContract = new ethers.Contract(
       this.lotteryFunContractAddress,
+      LotteryFunContractABI,
+      this.managedSigner,
     );
-  }
-
-  async getGasPrice() {
-    const gasPrice = await this.web3.eth.getGasPrice();
-
-    return `0x${(gasPrice + 50_000_000_000n).toString(16)}`;
-  }
-  async getNonce(address: string): Promise<string> {
-    const nonce = await this.web3.eth.getTransactionCount(address, 'pending');
-
-    return `0x${Number(nonce).toString(16)}`;
   }
 
   async currentTicketId(): Promise<number> {
     try {
-      const ticketID = await this.lotteryFunContract.methods.ticketId().call();
+      const ticketID = await this.lotteryFunContract.ticketId();
+
       return Number(ticketID);
     } catch (error) {
       console.error('Error fetching current ticket ID:', error);
@@ -57,10 +60,25 @@ export class Web3Service {
 
   async currentRoundId(pType: PoolType): Promise<number> {
     try {
-      const roundId = await this.lotteryFunContract.methods
-        .rounds(pType)
-        .call();
+      const roundId = await this.lotteryFunContract.rounds(pType);
       return Number(roundId);
+    } catch (error) {
+      console.error('Error fetching current round Id:', error);
+      throw error;
+    }
+  }
+
+  async getTotalTicketsByRound(
+    pType: PoolType,
+    round_id: number,
+  ): Promise<number> {
+    try {
+      const ticketsTotal = await this.lotteryFunContract.ticketCounts(
+        pType,
+        round_id,
+      );
+      console.log('ticketsTotal', Number(ticketsTotal));
+      return Number(ticketsTotal);
     } catch (error) {
       console.error('Error fetching current round Id:', error);
       throw error;
@@ -73,9 +91,9 @@ export class Web3Service {
       const { start, end } = params;
       if (start > end) return;
       for (let ticketId = start; ticketId <= end; ticketId++) {
-        const ticket = (await this.lotteryFunContract.methods
-          .getTicket(ticketId)
-          .call()) as IParsedTicket;
+        const ticket = (await this.lotteryFunContract.getTicket(
+          ticketId,
+        )) as IParsedTicket;
 
         if (ticket.owner !== ZERO_ADDRESS) {
           tickets.push({
@@ -107,11 +125,16 @@ export class Web3Service {
       }
 
       for (let roundId = start; roundId <= end; roundId++) {
-        const round = (await this.lotteryFunContract.methods
-          .getRoundResult(pType, roundId)
-          .call()) as IParsedRound;
+        const round = (await this.lotteryFunContract.getRoundResult(
+          pType,
+          roundId,
+        )) as IParsedRound;
 
         if (Number(round._randomUsed) !== 0) {
+          const ticketsTotals = await this.getTotalTicketsByRound(
+            pType,
+            roundId,
+          );
           roundsResult.push({
             round_id: roundId,
             random_used: round._randomUsed,
@@ -120,6 +143,7 @@ export class Web3Service {
             winning_counts: round._winningCounts.map((n) => Number(n)),
             pool_type: pType,
             is_public_winner: round.isPublicWinner,
+            tickets_total: ticketsTotals,
           });
           endRoundId = roundId;
         }
@@ -134,21 +158,15 @@ export class Web3Service {
 
   async finishRound(params: IFinishRound) {
     try {
-      const [gasPrice, nonce] = await Promise.all([
-        this.getGasPrice(),
-        this.getNonce(this.operatorAccount.address),
-      ]);
-
       const { ptype, roundId, winnerNumbers, winnerCounts } = params;
-      console.log(params);
-      const tx = await this.lotteryFunContract.methods
-        .finishRound(ptype, roundId, winnerNumbers, winnerCounts)
-        .send({
-          from: this.operatorAccount.address,
-          nonce,
-          gasPrice,
-        });
-      console.log({ tx });
+      const tx = await this.lotteryFunContract.finishRound(
+        ptype,
+        roundId,
+        winnerNumbers,
+        winnerCounts,
+      );
+      const receipt = await tx.wait();
+      return receipt.transactionHash;
     } catch (error) {
       console.error('Error finishRound:', error);
       throw error;

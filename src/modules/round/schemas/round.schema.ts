@@ -27,6 +27,15 @@ export class Round {
 
   @Prop({ required: true, enum: PoolType })
   pool_type: PoolType;
+
+  @Prop({ default: null, type: String })
+  finish_round_tx: string;
+
+  @Prop({ default: null, type: Number }) // total tickets in round
+  tickets_total: number;
+
+  @Prop({ default: 0, type: Number }) // tickets count calced in current
+  tickets_count: number;
 }
 
 export type RoundDocument = HydratedDocument<Round>;

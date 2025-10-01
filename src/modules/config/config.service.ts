@@ -20,11 +20,9 @@ export class ConfigService {
   public AWS_REGION_NAME: string;
   public AWS_DOMAIN: string;
 
-  // ALCHEMY_RPC_URL
-  public ALCHEMY_RPC_URL: string;
-
   // WEB3
   public RPC_URL: string;
+  public ALCHEMY_RPC_URL: string;
   public CONTRACT_ADDRESS: string;
   public MAX_TICKET_SYNC: number;
   public MAX_ROUND_SYNC: number;
@@ -60,22 +58,21 @@ export class ConfigService {
     );
     this.AWS_DOMAIN = this.configService.get<string>('AWS_DOMAIN', '');
 
-    // ALCHEMY_RPC_URL
+    // WEB3
+    this.RPC_URL = this.configService.get<string>('RPC_URL', '');
     this.ALCHEMY_RPC_URL = this.configService.get<string>(
       'ALCHEMY_RPC_URL',
       '',
     );
 
-    // WEB3
-    this.RPC_URL = this.configService.get<string>('RPC_URL', '');
     this.CONTRACT_ADDRESS = this.configService.get<string>(
       'CONTRACT_ADDRESS',
       '',
     );
-    this.MAX_TICKET_SYNC = 10;
-    this.MAX_ROUND_SYNC = 20;
+    this.MAX_TICKET_SYNC = 2;
+    this.MAX_ROUND_SYNC = 2;
     this.MAX_TICKET = 100;
-    this.MAX_ROUND = 100;
+    this.MAX_ROUND = 5;
     this.OPERATOR_PRIVATE_KEY = this.configService.get<string>(
       'OPERATOR_PRIVATE_KEY',
       '',

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { TICKET_MODEL, TicketDocument } from './schemas/ticket.schema';
-import { ClientSession, Connection, PaginateModel } from 'mongoose';
+import { Aggregate, ClientSession, Connection, PaginateModel } from 'mongoose';
 import {
   TICKET_INFO_MODEL,
   TicketInfoDocument,
@@ -42,6 +42,35 @@ export class TicketService {
     return this.ticketModel.findOneAndUpdate(query, updateData, {
       session,
     });
+  }
+
+  getPaginate(
+    aggregate: Aggregate<any[]>,
+    pageNumber: number,
+    pageSize: number,
+  ) {
+    return this.ticketModel.aggregatePaginate(aggregate, {
+      page: pageNumber,
+      limit: pageSize,
+    });
+  }
+
+  async getCreatedTickets(
+    address: string,
+    pageNumber: number,
+    pageSize: number,
+  ) {
+    return this.getPaginate(
+      this.ticketModel.aggregate([
+        {
+          $match: {
+            address,
+          },
+        },
+      ]),
+      pageNumber,
+      pageSize,
+    );
   }
 
   getUnCheckTicketsByRound(

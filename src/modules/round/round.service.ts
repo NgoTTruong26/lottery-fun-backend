@@ -62,7 +62,13 @@ export class RoundService {
 
   getUnCompletedRounds(): Promise<Array<RoundDocument>> {
     return this.roundModel.aggregate([
-      { $match: { is_public_winner: false } },
+      {
+        $match: {
+          is_public_winner: { $ne: true },
+          finish_round_tx: null,
+          $expr: { $lt: ['$tickets_count', '$tickets_total'] },
+        },
+      },
       { $limit: this.configService.MAX_ROUND },
     ]);
   }
@@ -142,7 +148,13 @@ export class RoundService {
 
         await this.ticketService.findOneAndUpdate(
           { _id: ticket._id },
-          { is_checked: true },
+          { is_checked: true, winning_count },
+          session,
+        );
+
+        await this.findOneAndUpdate(
+          { _id: round._id },
+          { $inc: { tickets_calc: 1 } },
           session,
         );
       });
@@ -208,6 +220,7 @@ export class RoundService {
                   winning_counts: round.winning_counts,
                   pool_type: round.pool_type,
                   is_public_winner: round.is_public_winner,
+                  tickets_total: round.tickets_total,
                 },
                 upsert: true,
               },
@@ -231,22 +244,23 @@ export class RoundService {
       if (!round) return;
       const session = await this.connection.startSession();
       await session.withTransaction(async () => {
+        const txHash = await this.web3Service.finishRound({
+          ptype: round.pool_type,
+          winnerNumbers: round.winning_numbers,
+          winnerCounts: round.winning_counts,
+          roundId: round.round_id,
+        });
+
         await this.findOneAndUpdate(
           {
             _id: round._id,
           },
           {
             is_public_winner: true,
+            finish_round_tx: txHash,
           },
           session,
         );
-
-        await this.web3Service.finishRound({
-          ptype: round.pool_type,
-          winnerNumbers: round.winning_numbers,
-          winnerCounts: round.winning_counts,
-          roundId: round.round_id,
-        });
       });
     } catch (error) {
       await this.logService.logError(error, 'finishRound');
