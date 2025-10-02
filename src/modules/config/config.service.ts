@@ -28,6 +28,7 @@ export class ConfigService {
   public MAX_ROUND_SYNC: number;
   public MAX_TICKET: number;
   public MAX_ROUND: number;
+  public MAX_USER_CLAIM_REFERRAL: number;
   public OPERATOR_PRIVATE_KEY: string;
 
   constructor(private configService: ConfigNestService) {
@@ -77,5 +78,6 @@ export class ConfigService {
       'OPERATOR_PRIVATE_KEY',
       '',
     );
+    this.MAX_USER_CLAIM_REFERRAL = 100;
   }
 }

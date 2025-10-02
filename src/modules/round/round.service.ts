@@ -20,6 +20,7 @@ export class RoundService {
     private readonly roundModel: PaginateModel<RoundDocument>,
     @InjectModel(ROUND_INFO_MODEL)
     private readonly roundInfoModel: PaginateModel<RoundInfoDocument>,
+    @Inject(forwardRef(() => TicketService))
     private readonly ticketService: TicketService,
     @Inject(forwardRef(() => JobSchedule))
     private readonly jobSchedule: JobSchedule,
@@ -58,6 +59,18 @@ export class RoundService {
       upsert: true,
       returnDocument: 'after',
     });
+  }
+
+  getCompletedRounds(): Promise<Array<RoundDocument>> {
+    return this.roundModel.aggregate([
+      {
+        $match: {
+          is_public_winner: true,
+          finish_round_tx: { $ne: null },
+        },
+      },
+      { $limit: this.configService.MAX_ROUND },
+    ]);
   }
 
   getUnCompletedRounds(): Promise<Array<RoundDocument>> {
@@ -230,7 +243,7 @@ export class RoundService {
         );
       });
 
-      this.jobSchedule.calcRoundResultsJob();
+      // this.jobSchedule.calcRoundResultsJob();
     } catch (error) {
       console.log(error);
       this.logService.logError(error, 'syncWeb3Rounds');

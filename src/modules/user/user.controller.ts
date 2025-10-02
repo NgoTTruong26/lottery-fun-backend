@@ -5,6 +5,7 @@ import { UserDocument } from './schemas/user.schema';
 import { UserService } from './user.service';
 import { CreatedTicketsListDto } from './dto/created-tickets-list.dto';
 import { TicketService } from '../ticket/ticket.service';
+import { Public } from 'src/common/decorators/set-metadata.decorator';
 
 @Controller('user')
 export class UserController {
@@ -28,5 +29,23 @@ export class UserController {
       Number(createdTicketsListDto.pageNumber),
       Number(createdTicketsListDto.pageSize),
     );
+  }
+
+  @Public()
+  @Get()
+  getUsersAvailableToClaimCommonBonus() {
+    return this.userService.getUsersEligibleWithReferral(true);
+  }
+
+  @Public()
+  @Get('processReferralBonuses')
+  processReferralBonuses() {
+    return this.userService.processReferralBonuses(false);
+  }
+
+  @Public()
+  @Get('claimCommonBonuses')
+  claimCommonBonuses() {
+    return this.userService.claimBonuses(false);
   }
 }

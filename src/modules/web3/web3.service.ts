@@ -12,6 +12,7 @@ import {
   IGetTicket,
   IParsedTicket,
 } from './interfaces/parsed-ticket.interface';
+import { IBonusReferral } from './interfaces/bonus-referral.interface';
 @Injectable()
 export class Web3Service {
   private web3: Web3;
@@ -168,6 +169,18 @@ export class Web3Service {
       return receipt.transactionHash;
     } catch (error) {
       console.error('Error finishRound:', error);
+      throw error;
+    }
+  }
+
+  async bonusReferral(params: IBonusReferral) {
+    try {
+      const { isCommon, address } = params;
+      const tx = await this.lotteryFunContract.bonusReferral(isCommon, address);
+      const receipt = await tx.wait();
+      return receipt.transactionHash;
+    } catch (error) {
+      console.error('Error bonusReferral:', error);
       throw error;
     }
   }

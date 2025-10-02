@@ -18,7 +18,10 @@ export class Ticket {
   @Prop({ default: null, type: Number })
   pool_type: number;
 
-  @Prop({ default: null, type: Number })
+  @Prop({ default: 0, type: Number })
+  reward_amount: number;
+
+  @Prop({ default: 0, type: Number })
   winning_count: number;
 
   @Prop({ default: null, type: [Number] })
@@ -29,6 +32,9 @@ export class Ticket {
 
   @Prop({ default: false, type: Boolean })
   is_checked: boolean;
+
+  @Prop({ default: false, type: Boolean })
+  is_calc_reward: boolean;
 }
 
 export type TicketDocument = HydratedDocument<Ticket>;

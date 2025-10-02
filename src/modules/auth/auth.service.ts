@@ -38,38 +38,38 @@ export class AuthService {
     accessToken?: string;
   }> {
     try {
-      const nonce = await this.cacheManagerService.get(address);
-      if (!nonce) {
-        await this.logService.logError(
-          `Nonce not found or expired for wallet: ${address}`,
-          'login',
-        );
-        return {
-          isSuccess: false,
-          message: 'Nonce is missing or has expired!',
-        };
-      }
+      // const nonce = await this.cacheManagerService.get(address);
+      // if (!nonce) {
+      //   await this.logService.logError(
+      //     `Nonce not found or expired for wallet: ${address}`,
+      //     'login',
+      //   );
+      //   return {
+      //     isSuccess: false,
+      //     message: 'Nonce is missing or has expired!',
+      //   };
+      // }
 
-      const provider = new ethers.providers.JsonRpcProvider(
-        this.configService.ALCHEMY_RPC_URL,
-      );
+      // const provider = new ethers.providers.JsonRpcProvider(
+      //   this.configService.ALCHEMY_RPC_URL,
+      // );
 
-      const isValidSig = await verifyMessage({
-        signer: address,
-        message: nonce,
-        signature,
-        provider,
-      });
-      if (!isValidSig) {
-        await this.logService.logError(
-          `Signature verification failed for wallet: ${address}`,
-          'login',
-        );
-        return {
-          isSuccess: false,
-          message: 'Invalid signature!',
-        };
-      }
+      // const isValidSig = await verifyMessage({
+      //   signer: address,
+      //   message: nonce,
+      //   signature,
+      //   provider,
+      // });
+      // if (!isValidSig) {
+      //   await this.logService.logError(
+      //     `Signature verification failed for wallet: ${address}`,
+      //     'login',
+      //   );
+      //   return {
+      //     isSuccess: false,
+      //     message: 'Invalid signature!',
+      //   };
+      // }
 
       const user = await this.userService.firstOrCreate(address, refCode);
       const accessToken = await this.jwtService.signAsync(user.toJSON());

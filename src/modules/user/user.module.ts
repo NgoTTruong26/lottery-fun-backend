@@ -14,6 +14,8 @@ import {
 import { UserController } from './user.controller';
 import { UserService } from './user.service';
 import { TicketModule } from '../ticket/ticket.module';
+import { ConfigModule } from '../config/config.module';
+import { Web3Module } from '../web3/web3.module';
 
 @Module({
   imports: [
@@ -23,7 +25,9 @@ import { TicketModule } from '../ticket/ticket.module';
       { name: USER_REFERRALS_MODEL, schema: UserReferralSchema },
     ]),
     forwardRef(() => TicketModule),
+    forwardRef(() => Web3Module),
     LogModule,
+    ConfigModule,
   ],
   controllers: [UserController],
   providers: [UserService],

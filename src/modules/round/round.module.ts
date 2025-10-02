@@ -8,6 +8,7 @@ import { Web3Module } from '../web3/web3.module';
 import { RoundService } from './round.service';
 import { ROUND_INFO_MODEL, RoundInfoSchema } from './schemas/round-info.schema';
 import { ROUND_MODEL, RoundSchema } from './schemas/round.schema';
+import { RoundController } from './round.controller';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { ROUND_MODEL, RoundSchema } from './schemas/round.schema';
     ConfigModule,
     LogModule,
   ],
+  controllers: [RoundController],
   providers: [RoundService],
   exports: [RoundService],
 })

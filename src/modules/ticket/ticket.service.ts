@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { TICKET_MODEL, TicketDocument } from './schemas/ticket.schema';
 import { Aggregate, ClientSession, Connection, PaginateModel } from 'mongoose';
@@ -10,6 +10,7 @@ import { LogService } from '../log/log.service';
 import { Web3Service } from '../web3/web3.service';
 import { ConfigService } from '../config/config.service';
 import { PoolType } from 'src/common/enums/pooly-type.enum';
+import { RoundService } from '../round/round.service';
 
 @Injectable()
 export class TicketService {
@@ -18,16 +19,32 @@ export class TicketService {
     private readonly ticketModel: PaginateModel<TicketDocument>,
     @InjectModel(TICKET_INFO_MODEL)
     private readonly ticketInfoModel: PaginateModel<TicketInfoDocument>,
-
     private readonly configService: ConfigService,
-    private readonly web3Service: Web3Service,
     private readonly logService: LogService,
+    private readonly web3Service: Web3Service,
+
     @InjectConnection()
     private readonly connection: Connection,
   ) {}
 
   bulkUpdateTickets(bulkUpdate: any[], session?: ClientSession) {
     return this.ticketModel.bulkWrite(bulkUpdate, { session });
+  }
+
+  getUnCalcRewardTickets() {
+    return this.ticketModel.aggregate([
+      { $match: { is_calc_reward: false, is_checked: true } },
+      {
+        $lookup: {
+          from: 'rounds',
+          localField: 'round_id',
+          foreignField: 'round_id',
+          as: 'round',
+        },
+      },
+      { $match: { 'round.is_public_winner': true } },
+      { $limit: this.configService.MAX_TICKET },
+    ]);
   }
 
   findOne(query: { [key: string]: any }): Promise<TicketDocument | null> {
@@ -81,6 +98,58 @@ export class TicketService {
       { $match: { is_checked: false, pool_type, round_id } },
       { $limit: this.configService.MAX_TICKET },
     ]);
+  }
+
+  async processRewardTickets() {
+    try {
+      const tickets = await this.getUnCalcRewardTickets();
+      if (!tickets.length) return;
+
+      const session = await this.connection.startSession();
+      await session.withTransaction(async () => {
+        await this.bulkUpdateTickets(
+          tickets.map((ticket) => {
+            const reward = this.getRewardAmount(
+              ticket.winning_count,
+              ticket.round[0].winning_counts,
+              ticket.round[0].pool_balance,
+            );
+            return {
+              updateOne: {
+                filter: {
+                  _id: ticket._id,
+                },
+                update: {
+                  is_calc_reward: true,
+                  reward_amount: reward,
+                },
+              },
+            };
+          }),
+          session,
+        );
+      });
+    } catch (error) {
+      console.log(error);
+      this.logService.logError(error, 'processRewardTickets');
+      throw error;
+    }
+  }
+
+  getRewardAmount(
+    winningCountUser: number,
+    winningCounts: number[],
+    poolBalance: number,
+  ) {
+    let reward = 0;
+    if (winningCountUser === 3) {
+      reward = (poolBalance * 15) / 100 / winningCounts[2]; // 15% of pool
+    } else if (winningCountUser === 4) {
+      reward = (poolBalance * 35) / 100 / winningCounts[3]; // 35% of pool
+    } else if (winningCountUser === 5) {
+      reward = (poolBalance * 50) / 100 / winningCounts[4]; // 50% of pool
+    }
+    return reward;
   }
 
   async syncWeb3Tickets() {
