@@ -9,9 +9,14 @@ import { RoundService } from './round.service';
 import { ROUND_INFO_MODEL, RoundInfoSchema } from './schemas/round-info.schema';
 import { ROUND_MODEL, RoundSchema } from './schemas/round.schema';
 import { RoundController } from './round.controller';
+import { RoundSchedule } from './round.schedule';
+import { RoundProcessor } from './round.processor';
+import { BullModule } from '@nestjs/bullmq';
+import { ROUND_PROCESSOR } from 'src/common/constants/jobs/round';
 
 @Module({
   imports: [
+    BullModule.registerQueue({ name: ROUND_PROCESSOR }),
     MongooseModule.forFeature([
       { name: ROUND_INFO_MODEL, schema: RoundInfoSchema },
       { name: ROUND_MODEL, schema: RoundSchema },
@@ -23,7 +28,11 @@ import { RoundController } from './round.controller';
     LogModule,
   ],
   controllers: [RoundController],
-  providers: [RoundService],
-  exports: [RoundService],
+  providers: [
+    RoundService,
+    RoundSchedule,
+    ...(process.env.EXCLUDE_QUEUE === 'true' ? [] : [RoundProcessor]),
+  ],
+  exports: [RoundService, RoundSchedule],
 })
 export class RoundModule {}

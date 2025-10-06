@@ -12,6 +12,7 @@ import { LogService } from '../log/log.service';
 import { PoolType } from 'src/common/enums/pooly-type.enum';
 import { TicketService } from '../ticket/ticket.service';
 import { JobSchedule } from '../job/job.schedule';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class RoundService {
@@ -277,6 +278,23 @@ export class RoundService {
       });
     } catch (error) {
       await this.logService.logError(error, 'finishRound');
+      throw error;
+    }
+  }
+
+  async excuteRandomNumberInRound(pool_type: PoolType) {
+    try {
+      // generate random number uint256
+      // 32 bytes = 256 bits
+      const bytes = randomBytes(32);
+      const randomNumber = BigInt('0x' + bytes.toString('hex')).toString();
+
+      await this.web3Service.generateNumber({
+        ptype: pool_type,
+        randomness: randomNumber,
+      });
+    } catch (error) {
+      await this.logService.logError(error, 'excuteGenerateNumberInRound');
       throw error;
     }
   }

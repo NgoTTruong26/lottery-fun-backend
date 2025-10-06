@@ -11,4 +11,9 @@ export class RoundController {
   syncTickets() {
     return this.roundService.syncWeb3Rounds(0);
   }
+
+  @Get('random')
+  excuteRandomNumberInRound() {
+    return this.roundService.excuteRandomNumberInRound(0);
+  }
 }

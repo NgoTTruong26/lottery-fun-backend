@@ -13,6 +13,7 @@ import {
   IParsedTicket,
 } from './interfaces/parsed-ticket.interface';
 import { IBonusReferral } from './interfaces/bonus-referral.interface';
+import { IGenerateNumber } from './interfaces/generate-number.interface';
 @Injectable()
 export class Web3Service {
   private web3: Web3;
@@ -51,7 +52,6 @@ export class Web3Service {
   async currentTicketId(): Promise<number> {
     try {
       const ticketID = await this.lotteryFunContract.ticketId();
-
       return Number(ticketID);
     } catch (error) {
       console.error('Error fetching current ticket ID:', error);
@@ -181,6 +181,16 @@ export class Web3Service {
       return receipt.transactionHash;
     } catch (error) {
       console.error('Error bonusReferral:', error);
+      throw error;
+    }
+  }
+
+  async generateNumber(params: IGenerateNumber) {
+    try {
+      const { randomness, ptype } = params;
+      await this.lotteryFunContract.generateNumber(randomness, ptype);
+    } catch (error) {
+      console.error('Error generateNumber:', error);
       throw error;
     }
   }
