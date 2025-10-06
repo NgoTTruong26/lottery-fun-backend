@@ -1,34 +1,31 @@
-import { NonceManager } from '@ethersproject/experimental';
 import { Injectable } from '@nestjs/common';
-import { ethers } from 'ethers';
+import { ethers, NonceManager } from 'ethers';
 import { ZERO_ADDRESS } from 'src/common/constants';
 import { abi as LotteryFunContractABI } from 'src/common/contracts/LotteryFunContract.json';
 import { PoolType } from 'src/common/enums/pooly-type.enum';
 import Web3 from 'web3';
 import { ConfigService } from '../config/config.service';
+import { IBonusReferral } from './interfaces/bonus-referral.interface';
 import { IFinishRound } from './interfaces/finish-round.interface';
+import { IGenerateNumber } from './interfaces/generate-number.interface';
 import { IGetRound, IParsedRound } from './interfaces/parsed-round.interface';
 import {
   IGetTicket,
   IParsedTicket,
 } from './interfaces/parsed-ticket.interface';
-import { IBonusReferral } from './interfaces/bonus-referral.interface';
-import { IGenerateNumber } from './interfaces/generate-number.interface';
 @Injectable()
 export class Web3Service {
   private web3: Web3;
   private lotteryFunContract: ethers.Contract;
   private operatorAccount: ethers.Wallet;
   private managedSigner: NonceManager;
-  private provider: ethers.providers.JsonRpcProvider;
+  private provider: ethers.JsonRpcProvider;
   private lotteryFunContractAddress: string;
 
   constructor(private configService: ConfigService) {
     this.web3 = new Web3(this.configService.RPC_URL);
 
-    this.provider = new ethers.providers.JsonRpcProvider(
-      this.configService.RPC_URL,
-    );
+    this.provider = new ethers.JsonRpcProvider(this.configService.RPC_URL);
 
     this.operatorAccount = new ethers.Wallet(
       this.configService.OPERATOR_PRIVATE_KEY,
@@ -38,7 +35,6 @@ export class Web3Service {
     this.web3.eth.accounts.wallet.add(this.operatorAccount.privateKey);
     this.web3.eth.defaultAccount = this.operatorAccount.address;
     this.lotteryFunContractAddress = this.configService.CONTRACT_ADDRESS;
-
     // Nonce manager wraps your wallet
     this.managedSigner = new NonceManager(this.operatorAccount);
 
