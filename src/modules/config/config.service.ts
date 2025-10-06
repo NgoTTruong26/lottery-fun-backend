@@ -22,7 +22,6 @@ export class ConfigService {
 
   // WEB3
   public RPC_URL: string;
-  public ALCHEMY_RPC_URL: string;
   public CONTRACT_ADDRESS: string;
   public MAX_TICKET_SYNC: number;
   public MAX_ROUND_SYNC: number;
@@ -61,17 +60,13 @@ export class ConfigService {
 
     // WEB3
     this.RPC_URL = this.configService.get<string>('RPC_URL', '');
-    this.ALCHEMY_RPC_URL = this.configService.get<string>(
-      'ALCHEMY_RPC_URL',
-      '',
-    );
 
     this.CONTRACT_ADDRESS = this.configService.get<string>(
       'CONTRACT_ADDRESS',
       '',
     );
-    this.MAX_TICKET_SYNC = 10;
-    this.MAX_ROUND_SYNC = 10;
+    this.MAX_TICKET_SYNC = 1;
+    this.MAX_ROUND_SYNC = 1;
     this.MAX_TICKET = 100;
     this.MAX_ROUND = 100;
     this.OPERATOR_PRIVATE_KEY = this.configService.get<string>(

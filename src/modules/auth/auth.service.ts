@@ -7,8 +7,8 @@ import { JwtService } from '@nestjs/jwt';
 import { CacheManagerService } from '../cache-manager/cache-manager.service';
 import { randomBytes } from 'crypto';
 import { ConfigService } from '../config/config.service';
-import { isZkMessageSignatureCorrect } from 'src/common/utils/zksync';
 
+import { ethers } from 'ethers';
 @Injectable()
 export class AuthService {
   constructor(
@@ -25,7 +25,7 @@ export class AuthService {
     await this.cacheManagerService.set(
       address,
       nonce,
-      this.configService.isProduction ? 5 * 60 : 5,
+      this.configService.isProduction ? 5 * 60 : 5 * 60,
     ); // TTL prod 5mins - development 5seconds
     return { nonce };
   }
@@ -48,12 +48,7 @@ export class AuthService {
           message: 'Nonce is missing or has expired!',
         };
       }
-
-      const isValidSig = await isZkMessageSignatureCorrect(
-        nonce,
-        signature,
-        address,
-      );
+      const isValidSig = await this.verifyMessage(nonce, signature, address);
 
       if (!isValidSig) {
         await this.logService.logError(
@@ -78,6 +73,27 @@ export class AuthService {
       await this.logService.logError(error, 'login');
       console.log(error);
       throw error;
+    }
+  }
+
+  async verifyMessage(
+    message: string,
+    signature: string,
+    address: string,
+  ): Promise<boolean> {
+    const provider = new ethers.JsonRpcProvider(this.configService.RPC_URL);
+    const walletAbi = [
+      'function isValidSignature(bytes32 hash, bytes signature) external view returns (bytes4)',
+    ];
+    const contract = new ethers.Contract(address, walletAbi, provider);
+    const messageHash = ethers.hashMessage(message);
+    try {
+      const result = await contract.isValidSignature(messageHash, signature);
+      // EIP-1271 magic value means valid
+      return result.toLowerCase() === '0x1626ba7e';
+    } catch (err) {
+      console.error('Verification error:', err);
+      return false;
     }
   }
 }
