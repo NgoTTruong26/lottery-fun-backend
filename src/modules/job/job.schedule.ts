@@ -84,7 +84,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async calcRoundResultsJob() {
     await this.jobQueue.add(
       CALC_WINNING_COUNTS_JOB,
@@ -96,7 +96,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_10_MINUTES)
   async finishRoundsJob() {
     await this.jobQueue.add(
       FINISH_ROUND_JOB,
@@ -108,7 +108,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_10_MINUTES)
+  @Cron(CronExpression.EVERY_30_MINUTES)
   async claimCommonBonusJob() {
     await this.jobQueue.add(
       CLAIM_COMMON_BONUS_JOB,
@@ -120,7 +120,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_10_MINUTES)
+  @Cron(CronExpression.EVERY_30_MINUTES)
   async claimRareBonusJob() {
     await this.jobQueue.add(
       CLAIM_RARE_BONUS_JOB,
@@ -132,7 +132,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async processReferralCommonBonus() {
     await this.jobQueue.add(
       PROCESS_REFERRAL_COMMON_BONUS_JOB,
@@ -146,7 +146,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async processReferralRareBonus() {
     await this.jobQueue.add(
       PROCESS_REFERRAL_RARE_BONUS_JOB,

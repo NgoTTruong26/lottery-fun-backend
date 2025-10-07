@@ -51,7 +51,7 @@ export class ConfigService {
     this.MAX_TICKET_SYNC = 5;
     this.MAX_ROUND_SYNC = 5;
     this.MAX_TICKET = 100;
-    this.MAX_ROUND = 100;
+    this.MAX_ROUND = 5;
     this.OPERATOR_PRIVATE_KEY = this.configService.get<string>(
       'OPERATOR_PRIVATE_KEY',
       '',
