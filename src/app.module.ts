@@ -13,7 +13,6 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CacheManagerModule } from './modules/cache-manager/cache-manager.module';
 import { ConfigModule } from './modules/config/config.module';
 import { LogModule } from './modules/log/log.module';
-import { S3Module } from './modules/s3/s3.module';
 import { UserModule } from './modules/user/user.module';
 import aggregatePaginate from './common/libs/mongoose-aggregate-paginate-v2';
 import { JwtModule } from '@nestjs/jwt';
@@ -71,7 +70,6 @@ import { RoundModule } from './modules/round/round.module';
         },
       }),
     }),
-    S3Module,
     CacheManagerModule,
     ConfigModule,
     LogModule,

@@ -130,7 +130,6 @@ export class TicketService {
         );
       });
     } catch (error) {
-      console.log(error);
       this.logService.logError(error, 'processRewardTickets');
       throw error;
     }

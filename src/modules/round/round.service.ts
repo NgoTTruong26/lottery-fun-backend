@@ -12,7 +12,6 @@ import { LogService } from '../log/log.service';
 import { PoolType } from 'src/common/enums/pooly-type.enum';
 import { TicketService } from '../ticket/ticket.service';
 import { JobSchedule } from '../job/job.schedule';
-import { randomBytes } from 'crypto';
 
 @Injectable()
 export class RoundService {
@@ -74,7 +73,7 @@ export class RoundService {
     ]);
   }
 
-  getUnCompletedRounds(): Promise<Array<RoundDocument>> {
+  getProcessingRoundResults(): Promise<Array<RoundDocument>> {
     return this.roundModel.aggregate([
       {
         $match: {
@@ -87,17 +86,47 @@ export class RoundService {
     ]);
   }
 
+  getAvailableRoundsToFinish(): Promise<Array<RoundDocument>> {
+    return this.roundModel.aggregate([
+      {
+        $match: {
+          is_public_winner: { $ne: true },
+          finish_round_tx: null,
+          $expr: { $eq: ['$tickets_count', '$tickets_total'] },
+        },
+      },
+      { $limit: this.configService.MAX_ROUND },
+    ]);
+  }
+
   async calcRoundResults() {
     try {
-      const unCompletedRounds = await this.getUnCompletedRounds();
-      if (!unCompletedRounds.length) return;
+      const processingRounds = await this.getProcessingRoundResults();
+
+      if (!processingRounds.length) return;
       await Promise.allSettled(
-        unCompletedRounds.map((round) =>
+        processingRounds.map((round) =>
           this.calcRoundResultByRound(round.pool_type, round.round_id),
         ),
       );
     } catch (error) {
       await this.logService.logError(error, 'calcRoundResults');
+      throw error;
+    }
+  }
+
+  async executeFinishRounds() {
+    try {
+      const finishedRounds = await this.getAvailableRoundsToFinish();
+
+      if (!finishedRounds.length) return;
+      await Promise.allSettled(
+        finishedRounds.map((round) =>
+          this.finishRound(round.pool_type, round.round_id),
+        ),
+      );
+    } catch (error) {
+      await this.logService.logError(error, 'executeFinishRounds');
       throw error;
     }
   }
@@ -109,9 +138,7 @@ export class RoundService {
         round_id,
       );
 
-      if (!unCheckTickets.length) {
-        await this.finishRound(pool_type, round_id);
-      }
+      if (!unCheckTickets.length) return;
 
       await Promise.allSettled(
         unCheckTickets.map((ticket) =>
@@ -244,9 +271,8 @@ export class RoundService {
         );
       });
 
-      // this.jobSchedule.calcRoundResultsJob();
+      this.jobSchedule.calcRoundResultsJob();
     } catch (error) {
-      console.log(error);
       this.logService.logError(error, 'syncWeb3Rounds');
       throw error;
     }
@@ -284,15 +310,7 @@ export class RoundService {
 
   async excuteRandomNumberInRound(pool_type: PoolType) {
     try {
-      // generate random number uint256
-      // 32 bytes = 256 bits
-      const bytes = randomBytes(32);
-      const randomNumber = BigInt('0x' + bytes.toString('hex')).toString();
-
-      await this.web3Service.generateNumber({
-        ptype: pool_type,
-        randomness: randomNumber,
-      });
+      await this.web3Service.requestNumber(pool_type);
     } catch (error) {
       await this.logService.logError(error, 'excuteGenerateNumberInRound');
       throw error;

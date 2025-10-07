@@ -1,26 +1,30 @@
 import { Injectable } from '@nestjs/common';
 import { ethers } from 'ethers';
-import { ZERO_ADDRESS } from 'src/common/constants';
+import { EIP1271_MAGIC_VALUE, ZERO_ADDRESS } from 'src/common/constants';
 import { abi as LotteryFunContractABI } from 'src/common/contracts/LotteryFunContract.json';
+import { abi as LotteryRandomContractABI } from 'src/common/contracts/LotteryRandom.json';
+import { abi as WalletContractABI } from 'src/common/contracts/Wallet.json';
 import { PoolType } from 'src/common/enums/pooly-type.enum';
 import Web3 from 'web3';
 import { ConfigService } from '../config/config.service';
 import { IBonusReferral } from './interfaces/bonus-referral.interface';
 import { IFinishRound } from './interfaces/finish-round.interface';
-import { IGenerateNumber } from './interfaces/generate-number.interface';
 import { IGetRound, IParsedRound } from './interfaces/parsed-round.interface';
 import {
   IGetTicket,
   IParsedTicket,
 } from './interfaces/parsed-ticket.interface';
+import { NonceManager } from '@ethersproject/experimental';
 @Injectable()
 export class Web3Service {
   private web3: Web3;
   private lotteryFunContract: ethers.Contract;
+  private lotteryRandomContract: ethers.Contract;
   private operatorAccount: ethers.Wallet;
   private managedSigner: NonceManager;
   private provider: ethers.providers.JsonRpcProvider;
   private lotteryFunContractAddress: string;
+  private lotteryRandomContractAddress: string;
 
   constructor(private configService: ConfigService) {
     this.web3 = new Web3(this.configService.RPC_URL);
@@ -43,6 +47,15 @@ export class Web3Service {
     this.lotteryFunContract = new ethers.Contract(
       this.lotteryFunContractAddress,
       LotteryFunContractABI,
+      this.managedSigner,
+    );
+
+    this.lotteryRandomContractAddress =
+      this.configService.CONTRACT_RANDOM_ADDRESS;
+
+    this.lotteryRandomContract = new ethers.Contract(
+      this.lotteryRandomContractAddress,
+      LotteryRandomContractABI,
       this.managedSigner,
     );
   }
@@ -183,13 +196,40 @@ export class Web3Service {
     }
   }
 
-  async generateNumber(params: IGenerateNumber) {
+  async requestNumber(pType: PoolType) {
     try {
-      const { randomness, ptype } = params;
-      await this.lotteryFunContract.generateNumber(randomness, ptype);
+      await this.lotteryRandomContract.requestNumber(pType);
     } catch (error) {
-      console.error('Error generateNumber:', error);
+      console.error('Error requestNumber:', error);
       throw error;
+    }
+  }
+
+  async verifyMessage(
+    message: string,
+    signature: string,
+    address: string,
+  ): Promise<boolean> {
+    const provider = new ethers.providers.JsonRpcProvider(
+      this.configService.RPC_URL,
+    );
+
+    const walletContract = new ethers.Contract(
+      address,
+      WalletContractABI,
+      provider,
+    );
+    const messageHash = ethers.utils.hashMessage(message);
+    try {
+      const result = await walletContract.isValidSignature(
+        messageHash,
+        signature,
+      );
+      // EIP-1271 magic value means valid
+      return result.toLowerCase() === EIP1271_MAGIC_VALUE;
+    } catch (err) {
+      console.error('Verification error:', err);
+      return false;
     }
   }
 }

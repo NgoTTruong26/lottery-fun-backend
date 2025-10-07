@@ -11,6 +11,7 @@ import {
   SYNC_WEB3_TICKET_JOB,
   PROCESS_REFERRAL_COMMON_BONUS_JOB,
   PROCESS_REFERRAL_RARE_BONUS_JOB,
+  FINISH_ROUND_JOB,
 } from 'src/common/constants/jobs/job';
 import { TicketService } from '../ticket/ticket.service';
 import { Job } from 'bullmq';
@@ -47,6 +48,11 @@ export class JobProcessor extends WorkerHost {
       // calc winning count
       case CALC_WINNING_COUNTS_JOB:
         await this.roundService.calcRoundResults();
+        break;
+
+      // execute finsih round
+      case FINISH_ROUND_JOB:
+        await this.roundService.executeFinishRounds();
         break;
 
       // claim referral bonus

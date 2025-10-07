@@ -9,6 +9,7 @@ import { randomBytes } from 'crypto';
 import { ConfigService } from '../config/config.service';
 
 import { ethers } from 'ethers';
+import { Web3Service } from '../web3/web3.service';
 @Injectable()
 export class AuthService {
   constructor(
@@ -16,6 +17,7 @@ export class AuthService {
     private jwtService: JwtService,
     private cacheManagerService: CacheManagerService,
     private configService: ConfigService,
+    private web3Service: Web3Service,
 
     private readonly logService: LogService,
   ) {}
@@ -48,7 +50,11 @@ export class AuthService {
           message: 'Nonce is missing or has expired!',
         };
       }
-      const isValidSig = await this.verifyMessage(nonce, signature, address);
+      const isValidSig = await this.web3Service.verifyMessage(
+        nonce,
+        signature,
+        address,
+      );
 
       if (!isValidSig) {
         await this.logService.logError(
@@ -71,31 +77,7 @@ export class AuthService {
       };
     } catch (error) {
       await this.logService.logError(error, 'login');
-      console.log(error);
       throw error;
-    }
-  }
-
-  async verifyMessage(
-    message: string,
-    signature: string,
-    address: string,
-  ): Promise<boolean> {
-    const provider = new ethers.providers.JsonRpcProvider(
-      this.configService.RPC_URL,
-    );
-    const walletAbi = [
-      'function isValidSignature(bytes32 hash, bytes signature) external view returns (bytes4)',
-    ];
-    const contract = new ethers.Contract(address, walletAbi, provider);
-    const messageHash = ethers.utils.hashMessage(message);
-    try {
-      const result = await contract.isValidSignature(messageHash, signature);
-      // EIP-1271 magic value means valid
-      return result.toLowerCase() === '0x1626ba7e';
-    } catch (err) {
-      console.error('Verification error:', err);
-      return false;
     }
   }
 }
