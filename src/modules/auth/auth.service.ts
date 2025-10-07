@@ -81,12 +81,14 @@ export class AuthService {
     signature: string,
     address: string,
   ): Promise<boolean> {
-    const provider = new ethers.JsonRpcProvider(this.configService.RPC_URL);
+    const provider = new ethers.providers.JsonRpcProvider(
+      this.configService.RPC_URL,
+    );
     const walletAbi = [
       'function isValidSignature(bytes32 hash, bytes signature) external view returns (bytes4)',
     ];
     const contract = new ethers.Contract(address, walletAbi, provider);
-    const messageHash = ethers.hashMessage(message);
+    const messageHash = ethers.utils.hashMessage(message);
     try {
       const result = await contract.isValidSignature(messageHash, signature);
       // EIP-1271 magic value means valid

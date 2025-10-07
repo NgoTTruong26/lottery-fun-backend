@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ethers, NonceManager } from 'ethers';
+import { ethers } from 'ethers';
 import { ZERO_ADDRESS } from 'src/common/constants';
 import { abi as LotteryFunContractABI } from 'src/common/contracts/LotteryFunContract.json';
 import { PoolType } from 'src/common/enums/pooly-type.enum';
@@ -19,13 +19,15 @@ export class Web3Service {
   private lotteryFunContract: ethers.Contract;
   private operatorAccount: ethers.Wallet;
   private managedSigner: NonceManager;
-  private provider: ethers.JsonRpcProvider;
+  private provider: ethers.providers.JsonRpcProvider;
   private lotteryFunContractAddress: string;
 
   constructor(private configService: ConfigService) {
     this.web3 = new Web3(this.configService.RPC_URL);
 
-    this.provider = new ethers.JsonRpcProvider(this.configService.RPC_URL);
+    this.provider = new ethers.providers.JsonRpcProvider(
+      this.configService.RPC_URL,
+    );
 
     this.operatorAccount = new ethers.Wallet(
       this.configService.OPERATOR_PRIVATE_KEY,
