@@ -1,7 +1,7 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { ROUND_MODEL, RoundDocument } from './schemas/round.schema';
-import { ClientSession, Connection, PaginateModel } from 'mongoose';
+import { Aggregate, ClientSession, Connection, PaginateModel } from 'mongoose';
 import {
   ROUND_INFO_MODEL,
   RoundInfoDocument,
@@ -9,9 +9,10 @@ import {
 import { ConfigService } from '../config/config.service';
 import { Web3Service } from '../web3/web3.service';
 import { LogService } from '../log/log.service';
-import { PoolType } from 'src/common/enums/pooly-type.enum';
+import { PoolType } from 'src/common/enums/pool-type.enum';
 import { TicketService } from '../ticket/ticket.service';
 import { JobSchedule } from '../job/job.schedule';
+import { RoundListDto } from './dto/round-list.dto';
 
 @Injectable()
 export class RoundService {
@@ -85,6 +86,35 @@ export class RoundService {
       },
       { $limit: this.configService.MAX_ROUND },
     ]);
+  }
+
+  getPaginate(
+    aggregate: Aggregate<any[]>,
+    pageNumber: number,
+    pageSize: number,
+  ) {
+    return this.roundModel.aggregatePaginate(aggregate, {
+      page: pageNumber,
+      limit: pageSize,
+    });
+  }
+
+  async list(pool_type: PoolType, pageNumber: number, pageSize: number) {
+    return this.getPaginate(
+      this.roundModel.aggregate([
+        {
+          $match: {
+            pool_type: Number(pool_type),
+            is_public_winner: true,
+          },
+        },
+        {
+          $sort: { round_id: -1 },
+        },
+      ]),
+      pageNumber,
+      pageSize,
+    );
   }
 
   async calcRoundResults() {
@@ -299,6 +329,7 @@ export class RoundService {
     try {
       await this.web3Service.requestNumber(pool_type);
     } catch (error) {
+      console.log(error);
       await this.logService.logError(error, 'excuteGenerateNumberInRound');
       throw error;
     }

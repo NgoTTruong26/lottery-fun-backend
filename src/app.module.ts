@@ -3,7 +3,7 @@ import {
   ConfigModule as ConfigNestModule,
   ConfigService as ConfigNestService,
 } from '@nestjs/config';
-import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 import mongoosePaginate from 'mongoose-paginate-v2';
 import { AppController } from './app.controller';
@@ -21,6 +21,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { BullModule } from '@nestjs/bullmq';
 import { JobModule } from './modules/job/job.module';
 import { RoundModule } from './modules/round/round.module';
+import { AuthGuard } from './modules/auth/strategies/auth.guard';
 
 @Module({
   imports: [
@@ -83,6 +84,8 @@ import { RoundModule } from './modules/round/round.module';
   providers: [
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
     { provide: APP_FILTER, useClass: ExceptionHandler },
+    { provide: APP_GUARD, useClass: AuthGuard },
+
     {
       provide: APP_PIPE,
       useFactory: () => {

@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 import { Options } from 'src/common/config/mongoose.config';
-import { PoolType } from 'src/common/enums/pooly-type.enum';
+import { PoolType } from 'src/common/enums/pool-type.enum';
 
 export const ROUND_INFO_MODEL = 'round-infos';
 

@@ -1,21 +1,20 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { forwardRef, Inject } from '@nestjs/common';
+import { Job } from 'bullmq';
 import {
   CALC_WINNING_COUNTS_JOB,
-  CLAIM_COMMON_BONUS_JOB,
-  CLAIM_RARE_BONUS_JOB,
+  FINISH_ROUND_JOB,
   JOB_PROCESSOR,
+  PROCESS_REFERRAL_ALL_BONUS_JOB,
+  PROCESS_REFERRAL_COMMON_BONUS_JOB,
+  PROCESS_REFERRAL_RARE_BONUS_JOB,
   SYNC_WEB3_ROUND_DAILY_JOB,
   SYNC_WEB3_ROUND_MONTHLY_JOB,
   SYNC_WEB3_ROUND_WEEKLY_JOB,
   SYNC_WEB3_TICKET_JOB,
-  PROCESS_REFERRAL_COMMON_BONUS_JOB,
-  PROCESS_REFERRAL_RARE_BONUS_JOB,
-  FINISH_ROUND_JOB,
 } from 'src/common/constants/jobs/job';
-import { TicketService } from '../ticket/ticket.service';
-import { Job } from 'bullmq';
 import { RoundService } from '../round/round.service';
+import { TicketService } from '../ticket/ticket.service';
 import { UserService } from '../user/user.service';
 
 @Processor(JOB_PROCESSOR)
@@ -55,16 +54,17 @@ export class JobProcessor extends WorkerHost {
         await this.roundService.executeFinishRounds();
         break;
 
-      // claim referral bonus
-      case CLAIM_COMMON_BONUS_JOB:
-      case CLAIM_RARE_BONUS_JOB:
-        await this.userService.claimBonuses(job.data.isCommon);
-        break;
+      // // claim referral bonus
+      // case CLAIM_COMMON_BONUS_JOB:
+      // case CLAIM_RARE_BONUS_JOB:
+      //   await this.userService.claimBonuses(job.data.isCommon);
+      //   break;
 
       // update referral bonus
       case PROCESS_REFERRAL_COMMON_BONUS_JOB:
       case PROCESS_REFERRAL_RARE_BONUS_JOB:
-        await this.userService.processReferralBonuses(job.data.isCommon);
+      case PROCESS_REFERRAL_ALL_BONUS_JOB:
+        await this.userService.processReferralBonuses(job.data.referralType);
         break;
     }
   }

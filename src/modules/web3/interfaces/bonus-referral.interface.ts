@@ -1,4 +1,6 @@
+import { ReferralType } from 'src/common/enums/referral-type.enum';
+
 export interface IBonusReferral {
-  isCommon: boolean;
+  referralType: ReferralType;
   address: string;
 }

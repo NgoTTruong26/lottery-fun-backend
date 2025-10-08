@@ -9,8 +9,9 @@ import {
 import { LogService } from '../log/log.service';
 import { Web3Service } from '../web3/web3.service';
 import { ConfigService } from '../config/config.service';
-import { PoolType } from 'src/common/enums/pooly-type.enum';
+import { PoolType } from 'src/common/enums/pool-type.enum';
 import { RoundService } from '../round/round.service';
+import { CreatedTicketsListDto } from '../user/dto/created-tickets-list.dto';
 
 @Injectable()
 export class TicketService {
@@ -42,7 +43,14 @@ export class TicketService {
           as: 'round',
         },
       },
-      { $match: { 'round.is_public_winner': true } },
+      { $match: { 'round.is_public_winner': false } },
+      { $unwind: '$round' },
+      {
+        $match: {
+          $expr: { $eq: ['$round.pool_type', '$pool_type'] },
+        },
+      },
+
       { $limit: this.configService.MAX_TICKET },
     ]);
   }
@@ -74,20 +82,61 @@ export class TicketService {
 
   async getCreatedTickets(
     address: string,
-    pageNumber: number,
-    pageSize: number,
+    createdTicketsListDto: CreatedTicketsListDto,
   ) {
-    return this.getPaginate(
-      this.ticketModel.aggregate([
-        {
-          $match: {
-            address,
+    try {
+      const {
+        pool_type,
+        pageNumber,
+        pageSize,
+        has_winner,
+        start_date,
+        end_date,
+      } = createdTicketsListDto;
+
+      const matchQuery: any = {
+        address,
+        pool_type: Number(pool_type),
+      };
+      if (has_winner === true) {
+        matchQuery.winning_count = { $gt: 0 };
+      } else if (has_winner === false) {
+        matchQuery.winning_count = 0;
+      }
+
+      if (start_date || end_date) {
+        matchQuery.createdAt = {};
+        if (start_date) matchQuery.createdAt.$gte = new Date(start_date);
+        if (end_date) matchQuery.createdAt.$lte = new Date(end_date);
+      }
+
+      return this.getPaginate(
+        this.ticketModel.aggregate([
+          {
+            $match: matchQuery,
           },
-        },
-      ]),
-      pageNumber,
-      pageSize,
-    );
+          {
+            $lookup: {
+              from: 'rounds',
+              localField: 'round_id',
+              foreignField: 'round_id',
+              as: 'round',
+            },
+          },
+          { $unwind: '$round' },
+          {
+            $match: {
+              // 'round.is_public_winner': false,
+              'round.pool_type': Number(pool_type),
+            },
+          },
+        ]),
+        Number(pageNumber),
+        Number(pageSize),
+      );
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   getUnCheckTicketsByRound(
@@ -111,8 +160,8 @@ export class TicketService {
           tickets.map((ticket) => {
             const reward = this.getRewardAmount(
               ticket.winning_count,
-              ticket.round[0].winning_counts,
-              ticket.round[0].pool_balance,
+              ticket.round.winning_counts,
+              ticket.round.pool_balance,
             );
             return {
               updateOne: {
@@ -212,5 +261,56 @@ export class TicketService {
       this.logService.logError(error, 'syncWeb3Tickets');
       throw error;
     }
+  }
+
+  async leaderboard(pool_type: PoolType, pageNumber: number, pageSize: number) {
+    return this.getPaginate(
+      this.ticketModel.aggregate([
+        {
+          $match: {
+            pool_type: Number(pool_type),
+            winning_count: { $gt: 0 },
+          },
+        },
+        {
+          $group: {
+            _id: '$address',
+            total_reward: { $sum: '$reward_amount' },
+            total_wins: { $sum: 1 },
+          },
+        },
+        {
+          $sort: { total_reward: -1 },
+        },
+        {
+          $lookup: {
+            from: 'users',
+            localField: '_id',
+            foreignField: 'address',
+            as: 'user',
+          },
+        },
+        // {
+        //   $unwind: {
+        //     path: '$user',
+        //     preserveNullAndEmptyArrays: true, // optional: if user may not exist
+        //   },
+        // },
+        {
+          $unwind: '$user',
+        },
+        {
+          $project: {
+            _id: 0,
+            address: '$_id',
+            total_reward: 1,
+            total_wins: 1,
+            username: '$user.username',
+          },
+        },
+      ]),
+      pageNumber,
+      pageSize,
+    );
   }
 }

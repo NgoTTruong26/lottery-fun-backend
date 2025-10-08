@@ -6,6 +6,7 @@ import { UserService } from './user.service';
 import { CreatedTicketsListDto } from './dto/created-tickets-list.dto';
 import { TicketService } from '../ticket/ticket.service';
 import { Public } from 'src/common/decorators/set-metadata.decorator';
+import { UserLeaderboardDto } from './dto/user-leaderboard.dto';
 
 @Controller('user')
 export class UserController {
@@ -19,6 +20,12 @@ export class UserController {
     return this.userService.getMe(new Types.ObjectId(user._id));
   }
 
+  @Public()
+  @Get('count')
+  async countAllUsers() {
+    return this.userService.countAllUsers();
+  }
+
   @Get('created-tickets')
   createdCoins(
     @User() user: UserDocument,
@@ -26,26 +33,35 @@ export class UserController {
   ) {
     return this.ticketService.getCreatedTickets(
       user.address,
-      Number(createdTicketsListDto.pageNumber),
-      Number(createdTicketsListDto.pageSize),
+      createdTicketsListDto,
     );
   }
 
   @Public()
-  @Get()
-  getUsersAvailableToClaimCommonBonus() {
-    return this.userService.getUsersEligibleWithReferral(true);
+  @Get('leaderboard')
+  leaderboard(@Query() userLeaderboardDto: UserLeaderboardDto) {
+    return this.ticketService.leaderboard(
+      userLeaderboardDto.pool_type,
+      Number(userLeaderboardDto.pageNumber),
+      Number(userLeaderboardDto.pageSize),
+    );
   }
+
+  // @Public()
+  // @Get()
+  // getUsersAvailableToClaimCommonBonus() {
+  //   return this.userService.getUsersEligibleWithReferral(true);
+  // }
 
   @Public()
   @Get('processReferralBonuses')
   processReferralBonuses() {
-    return this.userService.processReferralBonuses(false);
+    return this.userService.processReferralBonuses(0);
   }
 
-  @Public()
-  @Get('claimCommonBonuses')
-  claimCommonBonuses() {
-    return this.userService.claimBonuses(false);
-  }
+  // @Public()
+  // @Get('claimCommonBonuses')
+  // claimCommonBonuses() {
+  //   return this.userService.claimBonuses(false);
+  // }
 }

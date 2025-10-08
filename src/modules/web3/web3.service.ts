@@ -4,7 +4,7 @@ import { EIP1271_MAGIC_VALUE, ZERO_ADDRESS } from 'src/common/constants';
 import { abi as LotteryFunContractABI } from 'src/common/contracts/LotteryFunContract.json';
 import { abi as LotteryRandomContractABI } from 'src/common/contracts/LotteryRandom.json';
 import { abi as WalletContractABI } from 'src/common/contracts/Wallet.json';
-import { PoolType } from 'src/common/enums/pooly-type.enum';
+import { PoolType } from 'src/common/enums/pool-type.enum';
 import Web3, { Contract } from 'web3';
 import { ConfigService } from '../config/config.service';
 import { IBonusReferral } from './interfaces/bonus-referral.interface';
@@ -208,13 +208,13 @@ export class Web3Service {
 
   async bonusReferral(params: IBonusReferral) {
     try {
-      const { isCommon, address } = params;
+      const { referralType, address } = params;
       const [gasPrice, nonce] = await Promise.all([
         this.getGasPrice(),
         this.getNextNonce(this.operatorAccount.address),
       ]);
       const tx = await this.lotteryFunContract.methods
-        .bonusReferral(isCommon, address)
+        .bonusReferral(referralType, address)
         .send({
           from: this.operatorAccount.address,
           nonce: `0x${Number(nonce).toString(16)}`,
