@@ -82,7 +82,6 @@ export class Web3Service {
   async currentTicketId(): Promise<number> {
     try {
       const ticketId = await this.lotteryFunContract.methods.ticketId().call();
-      console.log({ ticketId });
       return Number(ticketId);
     } catch (error) {
       console.error('Error fetching current ticket Id:', error);
@@ -95,7 +94,6 @@ export class Web3Service {
       const roundId = await this.lotteryFunContract.methods
         .rounds(pType)
         .call();
-      console.log({ roundId });
 
       return Number(roundId);
     } catch (error) {

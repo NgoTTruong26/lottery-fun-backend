@@ -61,18 +61,6 @@ export class RoundService {
     });
   }
 
-  getCompletedRounds(): Promise<Array<RoundDocument>> {
-    return this.roundModel.aggregate([
-      {
-        $match: {
-          is_public_winner: true,
-          finish_round_tx: { $ne: null },
-        },
-      },
-      { $limit: this.configService.MAX_ROUND },
-    ]);
-  }
-
   getProcessingRoundResults(): Promise<Array<RoundDocument>> {
     return this.roundModel.aggregate([
       {
@@ -282,26 +270,25 @@ export class RoundService {
     try {
       const round = await this.findOne({ pool_type, round_id });
       if (!round) return;
-      const session = await this.connection.startSession();
-      await session.withTransaction(async () => {
-        const txHash = await this.web3Service.finishRound({
-          ptype: round.pool_type,
-          winnerNumbers: round.winning_numbers,
-          winnerCounts: round.winning_counts,
-          roundId: round.round_id,
-        });
 
-        await this.findOneAndUpdate(
-          {
-            _id: round._id,
-          },
-          {
-            is_public_winner: true,
-            finish_round_tx: txHash,
-          },
-          session,
-        );
+      const txHash = await this.web3Service.finishRound({
+        ptype: round.pool_type,
+        winnerNumbers: round.winning_numbers,
+        winnerCounts: round.winning_counts,
+        roundId: round.round_id,
       });
+
+      if (!txHash) return;
+
+      await this.findOneAndUpdate(
+        {
+          _id: round._id,
+        },
+        {
+          is_public_winner: true,
+          finish_round_tx: txHash,
+        },
+      );
     } catch (error) {
       await this.logService.logError(error, 'finishRound');
       throw error;
