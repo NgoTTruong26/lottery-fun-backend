@@ -249,6 +249,7 @@ export class TicketService {
                   pool_type: ticket.pool_type,
                   picked_numbers: ticket.picked_numbers,
                   is_claimed: ticket.is_claimed,
+                  buy_time: ticket.buy_time,
                 },
                 upsert: true,
               },

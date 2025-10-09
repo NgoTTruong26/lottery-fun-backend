@@ -9,4 +9,5 @@ export interface IParsedTicket {
   numbers: number[];
   ptype: number;
   claimed: boolean;
+  buyTime: number;
 }

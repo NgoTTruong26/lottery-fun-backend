@@ -32,7 +32,7 @@ export class RoundSchedule {
     );
   }
 
-  @Cron('0 */19 * * * *')
+  @Cron('0 */29 * * * *')
   async executeRandomWeeklyRoundsJob() {
     await this.roundQueue.add(
       WEEKLY_RANDOM_JOB,
@@ -43,7 +43,7 @@ export class RoundSchedule {
     );
   }
 
-  @Cron('0 */29 * * * *')
+  @Cron('0 */59 * * * *')
   async executeRandomMonthlyRoundsJob() {
     await this.roundQueue.add(
       MONTHLY_RANDOM_JOB,

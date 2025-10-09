@@ -47,21 +47,8 @@ export class UserController {
     );
   }
 
-  // @Public()
-  // @Get()
-  // getUsersAvailableToClaimCommonBonus() {
-  //   return this.userService.getUsersEligibleWithReferral(true);
-  // }
-
-  @Public()
-  @Get('processReferralBonuses')
-  processReferralBonuses() {
-    return this.userService.processReferralBonuses(0);
+  @Get('referral-count')
+  referralCount(@User() user: UserDocument) {
+    return this.userService.referralCount(user.address);
   }
-
-  // @Public()
-  // @Get('claimCommonBonuses')
-  // claimCommonBonuses() {
-  //   return this.userService.claimBonuses(false);
-  // }
 }

@@ -126,6 +126,7 @@ export class Web3Service {
         const ticket = (await this.lotteryFunContract.methods
           .getTicket(ticketId)
           .call()) as IParsedTicket;
+
         if (ticket.owner !== ZERO_ADDRESS) {
           tickets.push({
             ticket_id: ticketId,
@@ -134,6 +135,7 @@ export class Web3Service {
             picked_numbers: ticket.numbers.map((n) => Number(n)),
             pool_type: Number(ticket.ptype),
             is_claimed: ticket.claimed,
+            buy_time: Number(ticket.buyTime),
           });
         }
       }
@@ -201,7 +203,10 @@ export class Web3Service {
         });
       return tx.transactionHash;
     } catch (error) {
-      console.error('Error finishRound:', error);
+      console.error(
+        `Error finishRound: ${params.roundId} ${params.ptype}`,
+        error,
+      );
       throw error;
     }
   }
@@ -270,6 +275,15 @@ export class Web3Service {
     } catch (err) {
       console.error('Verification error:', err);
       return false;
+    }
+  }
+
+  async getConfirmedBlockNumber(): Promise<number> {
+    try {
+      const blockNumber = Number(await this.web3.eth.getBlockNumber());
+      return blockNumber;
+    } catch (error) {
+      throw error;
     }
   }
 }

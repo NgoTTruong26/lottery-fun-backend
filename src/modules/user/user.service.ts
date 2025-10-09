@@ -12,9 +12,7 @@ import { UserDocument, USERS_MODEL } from './schemas/user.schema';
 
 import { referralConfig } from 'src/common/config/referral.config';
 import { ReferralType } from 'src/common/enums/referral-type.enum';
-import { ConfigService } from '../config/config.service';
 import { LogService } from '../log/log.service';
-import { Web3Service } from '../web3/web3.service';
 import {
   USER_POINTS_MODEL,
   UserPointDocument,
@@ -34,9 +32,6 @@ export class UserService {
     @InjectModel(USER_POINTS_MODEL)
     private readonly userPointModel: PaginateModel<UserPointDocument>,
     private readonly logService: LogService,
-    private readonly configService: ConfigService,
-
-    private readonly web3Service: Web3Service,
 
     @InjectConnection()
     private readonly connection: Connection,
@@ -60,7 +55,6 @@ export class UserService {
   async firstOrCreate(address: string, refCode: string) {
     let user = await this.findByAddress(address);
     const referrer = await this.findOne({ referral_code: refCode });
-
     if (!user) {
       const newRefCode = await this.newReferralCode();
       const session = await this.connection.startSession();
@@ -148,26 +142,38 @@ export class UserService {
     ]);
   }
 
-  // getUsersAvailableToClaimBonus(isCommon: boolean) {
-  //   let conditions = isCommon
-  //     ? {
-  //         is_common_bonus: true,
-  //         is_claimed_common_bonus: { $ne: true },
-  //         num_referrals: { $gte: NUM_REFERRALS_COMMON_BONUS },
-  //       }
-  //     : {
-  //         is_rare_bonus: true,
-  //         is_claimed_rare_bonus: { $ne: true },
-  //         num_referrals: { $gte: NUM_REFERRALS_RARE_BONUS },
-  //       };
-
-  //   return this.userPointModel.aggregate([
-  //     {
-  //       $match: conditions,
-  //     },
-  //     { $limit: this.configService.MAX_USER_CLAIM_REFERRAL },
-  //   ]);
-  // }
+  referralCount(address: string) {
+    return this.userPointModel.aggregate([
+      {
+        $match: {
+          address,
+        },
+      },
+      {
+        $lookup: {
+          from: 'user-referrals',
+          localField: 'user_id',
+          foreignField: 'referrer_id',
+          as: 'referrals',
+        },
+      },
+      { $unwind: '$referrals' },
+      {
+        $lookup: {
+          from: 'tickets',
+          localField: 'referrals.referred_user_address',
+          foreignField: 'address',
+          as: 'referredTickets',
+        },
+      },
+      {
+        $match: { 'referredTickets.0': { $exists: true } },
+      },
+      {
+        $count: 'total_referral',
+      },
+    ]);
+  }
 
   // User points
   updateUserPoint(
@@ -213,6 +219,7 @@ export class UserService {
   }
 
   async processReferralBonuses(referralType: ReferralType) {
+    if (!referralType) return;
     try {
       const userPoints = await this.getUsersEligibleWithReferral(referralType);
       if (!userPoints.length) return;
@@ -266,86 +273,6 @@ export class UserService {
       throw error;
     }
   }
-
-  // async claimBonuses(isCommon: boolean) {
-  //   try {
-  //     const userPoints = await this.getUsersAvailableToClaimBonus(isCommon);
-  //     if (!userPoints.length) return;
-
-  //     await Promise.allSettled(
-  //       userPoints.map((userPoint) =>
-  //         this.claimBonus({ isCommon, userPointId: userPoint._id.toString() }),
-  //       ),
-  //     );
-  //   } catch (error) {
-  //     this.logService.logError(error, 'claimBonuses');
-  //     throw error;
-  //   }
-  // }
-
-  // async claimBonus({
-  //   isCommon,
-  //   userPointId,
-  // }: {
-  //   isCommon: boolean;
-  //   userPointId: string;
-  // }) {
-  //   try {
-  //     const session = await this.connection.startSession();
-  //     await session.withTransaction(async () => {
-  //       const updateIsClaimed = isCommon
-  //         ? {
-  //             is_claimed_common_bonus: true,
-  //           }
-  //         : {
-  //             is_claimed_rare_bonus: true,
-  //           };
-
-  //       const originalUserPoint = await this.findOneUserPointOriginAndUpdate(
-  //         {
-  //           _id: new Types.ObjectId(userPointId),
-  //         },
-  //         updateIsClaimed,
-  //         session,
-  //       );
-
-  //       if (!originalUserPoint) return;
-
-  //       if (
-  //         isCommon
-  //           ? originalUserPoint.is_claimed_common_bonus
-  //           : originalUserPoint.is_claimed_rare_bonus
-  //       ) {
-  //         throw new Error('The user has successfully claimed bonus');
-  //       }
-
-  //       const user = await this.findOne({
-  //         _id: originalUserPoint.user_id,
-  //       });
-
-  //       if (!user) return;
-
-  //       const tx = await this.web3Service.bonusReferral({
-  //         isCommon: true,
-  //         address: user.address,
-  //       });
-
-  //       const updateTxClaimed = isCommon
-  //         ? { common_bonus_tx: tx }
-  //         : { rare_bonus_tx: tx };
-  //       await this.findOneUserPointOriginAndUpdate(
-  //         {
-  //           _id: new Types.ObjectId(userPointId),
-  //         },
-  //         updateTxClaimed,
-  //         session,
-  //       );
-  //     });
-  //   } catch (error) {
-  //     await this.logService.logError(error, 'claimBonus');
-  //     throw error;
-  //   }
-  // }
 
   getMe(userId: Types.ObjectId) {
     return this.userModel.aggregate([{ $match: { _id: userId } }]);

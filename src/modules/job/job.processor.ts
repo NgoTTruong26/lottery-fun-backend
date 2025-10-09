@@ -54,12 +54,6 @@ export class JobProcessor extends WorkerHost {
         await this.roundService.executeFinishRounds();
         break;
 
-      // // claim referral bonus
-      // case CLAIM_COMMON_BONUS_JOB:
-      // case CLAIM_RARE_BONUS_JOB:
-      //   await this.userService.claimBonuses(job.data.isCommon);
-      //   break;
-
       // update referral bonus
       case PROCESS_REFERRAL_COMMON_BONUS_JOB:
       case PROCESS_REFERRAL_RARE_BONUS_JOB:

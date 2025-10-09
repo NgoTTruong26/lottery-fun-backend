@@ -31,6 +31,9 @@ export class Round {
   @Prop({ default: null, type: String })
   finish_round_tx: string;
 
+  @Prop({ default: null, type: Date })
+  finished_at: Date;
+
   @Prop({ default: null, type: Number }) // total tickets in round
   tickets_total: number;
 

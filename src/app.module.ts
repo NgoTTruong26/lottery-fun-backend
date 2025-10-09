@@ -22,6 +22,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { JobModule } from './modules/job/job.module';
 import { RoundModule } from './modules/round/round.module';
 import { AuthGuard } from './modules/auth/strategies/auth.guard';
+import { OpenedPackModule } from './modules/opened-pack/opened-pack.module';
 
 @Module({
   imports: [
@@ -79,6 +80,7 @@ import { AuthGuard } from './modules/auth/strategies/auth.guard';
     Web3Module,
     JobModule,
     RoundModule,
+    OpenedPackModule,
   ],
   controllers: [AppController],
   providers: [

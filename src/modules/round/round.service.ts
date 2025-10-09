@@ -224,6 +224,7 @@ export class RoundService {
   }
 
   async syncWeb3Rounds(pType: PoolType) {
+    if (!pType) return;
     try {
       const roundInfo = await this.roundInfoModel.findOneAndUpdate(
         {
@@ -310,6 +311,8 @@ export class RoundService {
 
       if (!txHash) return;
 
+      const now = new Date();
+
       await this.findOneAndUpdate(
         {
           _id: round._id,
@@ -317,6 +320,7 @@ export class RoundService {
         {
           is_public_winner: true,
           finish_round_tx: txHash,
+          finished_at: now,
         },
       );
     } catch (error) {
@@ -329,7 +333,6 @@ export class RoundService {
     try {
       await this.web3Service.requestNumber(pool_type);
     } catch (error) {
-      console.log(error);
       await this.logService.logError(error, 'excuteGenerateNumberInRound');
       throw error;
     }

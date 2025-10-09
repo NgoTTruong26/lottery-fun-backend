@@ -35,6 +35,9 @@ export class Ticket {
 
   @Prop({ default: false, type: Boolean })
   is_calc_reward: boolean;
+
+  @Prop({ default: null, type: Number })
+  buy_time: number;
 }
 
 export type TicketDocument = HydratedDocument<Ticket>;
