@@ -8,6 +8,7 @@ import {
   PROCESS_REFERRAL_ALL_BONUS_JOB,
   PROCESS_REFERRAL_COMMON_BONUS_JOB,
   PROCESS_REFERRAL_RARE_BONUS_JOB,
+  SYNC_CONTRACT_EVENT_JOB,
   SYNC_WEB3_ROUND_DAILY_JOB,
   SYNC_WEB3_ROUND_MONTHLY_JOB,
   SYNC_WEB3_ROUND_WEEKLY_JOB,
@@ -16,6 +17,7 @@ import {
 import { RoundService } from '../round/round.service';
 import { TicketService } from '../ticket/ticket.service';
 import { UserService } from '../user/user.service';
+import { SyncEventService } from '../sync-event/sync-event.service';
 
 @Processor(JOB_PROCESSOR)
 export class JobProcessor extends WorkerHost {
@@ -26,6 +28,8 @@ export class JobProcessor extends WorkerHost {
     private readonly roundService: RoundService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Inject(forwardRef(() => SyncEventService))
+    private readonly syncEventService: SyncEventService,
   ) {
     super();
   }
@@ -59,6 +63,10 @@ export class JobProcessor extends WorkerHost {
       case PROCESS_REFERRAL_RARE_BONUS_JOB:
       case PROCESS_REFERRAL_ALL_BONUS_JOB:
         await this.userService.processReferralBonuses(job.data.referralType);
+        break;
+
+      case SYNC_CONTRACT_EVENT_JOB:
+        await this.syncEventService.startSyncCrawlEvent();
         break;
     }
   }

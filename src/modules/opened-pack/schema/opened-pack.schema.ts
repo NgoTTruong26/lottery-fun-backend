@@ -27,6 +27,15 @@ export class OpenedPack {
 
   @Prop({ default: 0, type: Number })
   nfts: number;
+
+  @Prop({ default: 0, type: Number })
+  block_number: number;
+
+  @Prop({ default: null, type: String })
+  transaction_hash: string;
+
+  @Prop({ default: 0, type: Number })
+  block_timestamp: number;
 }
 
 export type OpenedPackDocument = OpenedPack & Document;

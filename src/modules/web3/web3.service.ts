@@ -14,6 +14,7 @@ import {
   IGetTicket,
   IParsedTicket,
 } from './interfaces/parsed-ticket.interface';
+import { IGetSignatureForAddress } from './interfaces/get-signature-for-address.interface';
 @Injectable()
 export class Web3Service {
   private web3: Web3;
@@ -285,5 +286,34 @@ export class Web3Service {
     } catch (error) {
       throw error;
     }
+  }
+
+  async getFinalizedSignaturesForAddress(
+    address: string,
+    params: IGetSignatureForAddress,
+  ) {
+    const history: Array<any> = [];
+    const { startBlock, endBlock } = params;
+
+    if (startBlock > endBlock) return;
+
+    for (let bn = startBlock; bn <= endBlock; bn++) {
+      const block = await this.web3.eth.getBlock(bn, true);
+      if (!block.transactions) continue;
+      for (const tx of block.transactions) {
+        if (
+          typeof tx !== 'string' &&
+          tx.to?.toLowerCase() === address.toLowerCase()
+        ) {
+          const receipt = await this.provider.getTransactionReceipt(tx.hash);
+          history.push({
+            ...tx,
+            status: receipt?.status,
+          });
+        }
+      }
+    }
+
+    return history;
   }
 }

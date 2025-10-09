@@ -6,6 +6,7 @@ import { JobSchedule } from './job.schedule';
 import { JobProcessor } from './job.processor';
 import { RoundModule } from '../round/round.module';
 import { UserModule } from '../user/user.module';
+import { SyncEventModule } from '../sync-event/sync-event.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { UserModule } from '../user/user.module';
     forwardRef(() => TicketModule),
     forwardRef(() => RoundModule),
     forwardRef(() => UserModule),
+    forwardRef(() => SyncEventModule),
   ],
   providers: [
     JobSchedule,

@@ -9,6 +9,7 @@ import {
   PROCESS_REFERRAL_ALL_BONUS_JOB,
   PROCESS_REFERRAL_COMMON_BONUS_JOB,
   PROCESS_REFERRAL_RARE_BONUS_JOB,
+  SYNC_CONTRACT_EVENT_JOB,
   SYNC_WEB3_ROUND_DAILY_JOB,
   SYNC_WEB3_ROUND_MONTHLY_JOB,
   SYNC_WEB3_ROUND_WEEKLY_JOB,
@@ -28,6 +29,7 @@ const JobPriority = {
   PROCESS_REFERRAL_RARE_BONUS_JOB: 2,
   PROCESS_REFERRAL_ALL_BONUS_JOB: 2,
   FINISH_ROUND_JOB: 1,
+  SYNC_CONTRACT_EVENT_JOB: 3,
 };
 
 @Injectable()
@@ -147,6 +149,18 @@ export class JobSchedule {
       {
         jobId: PROCESS_REFERRAL_ALL_BONUS_JOB,
         priority: JobPriority.PROCESS_REFERRAL_ALL_BONUS_JOB,
+      },
+    );
+  }
+
+  @Cron(CronExpression.EVERY_30_SECONDS)
+  async syncContractEvent() {
+    await this.jobQueue.add(
+      SYNC_CONTRACT_EVENT_JOB,
+      {},
+      {
+        jobId: SYNC_CONTRACT_EVENT_JOB,
+        priority: JobPriority.SYNC_CONTRACT_EVENT_JOB,
       },
     );
   }

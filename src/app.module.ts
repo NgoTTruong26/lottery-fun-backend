@@ -23,6 +23,7 @@ import { JobModule } from './modules/job/job.module';
 import { RoundModule } from './modules/round/round.module';
 import { AuthGuard } from './modules/auth/strategies/auth.guard';
 import { OpenedPackModule } from './modules/opened-pack/opened-pack.module';
+import { SyncEventModule } from './modules/sync-event/sync-event.module';
 
 @Module({
   imports: [
@@ -81,6 +82,7 @@ import { OpenedPackModule } from './modules/opened-pack/opened-pack.module';
     JobModule,
     RoundModule,
     OpenedPackModule,
+    SyncEventModule,
   ],
   controllers: [AppController],
   providers: [

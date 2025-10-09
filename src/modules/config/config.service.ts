@@ -24,6 +24,8 @@ export class ConfigService {
   public MAX_USER_CLAIM_REFERRAL: number;
   public OPERATOR_PRIVATE_KEY: string;
 
+  public MAX_OPENED_PACK_SIGNATURE: number;
+
   constructor(private configService: ConfigNestService) {
     this.isProduction =
       this.configService.get<NODE_ENV>('NODE_ENV') === NODE_ENV.production;
@@ -57,5 +59,6 @@ export class ConfigService {
       '',
     );
     this.MAX_USER_CLAIM_REFERRAL = 100;
+    this.MAX_OPENED_PACK_SIGNATURE = 100;
   }
 }
