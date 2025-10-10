@@ -8,7 +8,7 @@ export interface IParsedRound {
   _winningNumbers: number[];
   _winningCounts: number[];
   _poolBalance: number;
-  isPublicWinner: boolean;
+  _finishTime: number;
   ptype: number;
   roundId: number;
 }

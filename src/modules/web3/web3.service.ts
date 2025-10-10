@@ -182,7 +182,7 @@ export class Web3Service {
             winning_numbers: round._winningNumbers.map((n) => Number(n)),
             winning_counts: round._winningCounts.map((n) => Number(n)),
             pool_type: pType,
-            is_public_winner: round.isPublicWinner,
+            finish_time: Number(round._finishTime),
             tickets_total: ticketsTotals,
           });
           endRoundId = roundId;

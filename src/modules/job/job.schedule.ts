@@ -99,7 +99,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_30_SECONDS)
   async finishRoundsJob() {
     await this.jobQueue.add(
       FINISH_ROUND_JOB,

@@ -19,6 +19,18 @@ export class RoundController {
   }
 
   @Public()
+  @Get('syncWeb3Rounds')
+  syncWeb3Rounds() {
+    return this.roundService.syncWeb3Rounds(0);
+  }
+
+  @Public()
+  @Get('excuteRandomNumberInRound')
+  excuteRandomNumberInRound() {
+    return this.roundService.excuteRandomNumberInRound(0);
+  }
+
+  @Public()
   @Get('upcoming')
   async upcoming() {
     return this.roundService.upcoming();

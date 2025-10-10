@@ -66,7 +66,7 @@ export class RoundService {
     return this.roundModel.aggregate([
       {
         $match: {
-          is_public_winner: { $ne: true },
+          finish_time: 0,
           finish_round_tx: null,
           $expr: { $lt: ['$tickets_count', '$tickets_total'] },
         },
@@ -79,12 +79,12 @@ export class RoundService {
     return this.roundModel.aggregate([
       {
         $match: {
-          is_public_winner: { $ne: true },
+          finish_time: 0,
           finish_round_tx: null,
           $expr: { $eq: ['$tickets_count', '$tickets_total'] },
         },
       },
-      { $limit: this.configService.MAX_ROUND },
+      { $limit: 1 },
     ]);
   }
 
@@ -105,7 +105,7 @@ export class RoundService {
         {
           $match: {
             pool_type: Number(pool_type),
-            // is_public_winner: true,
+            finish_time: { $gt: 0 },
           },
         },
         {
@@ -279,7 +279,7 @@ export class RoundService {
                   winning_numbers: round.winning_numbers,
                   winning_counts: round.winning_counts,
                   pool_type: round.pool_type,
-                  is_public_winner: round.is_public_winner,
+                  finish_time: round.finish_time,
                   tickets_total: round.tickets_total,
                 },
                 upsert: true,
@@ -311,16 +311,15 @@ export class RoundService {
 
       if (!txHash) return;
 
-      const now = new Date();
+      const unix_timestamp = Math.floor(Date.now() / 1000);
 
       await this.findOneAndUpdate(
         {
           _id: round._id,
         },
         {
-          is_public_winner: true,
           finish_round_tx: txHash,
-          finished_at: now,
+          finish_time: unix_timestamp,
         },
       );
     } catch (error) {

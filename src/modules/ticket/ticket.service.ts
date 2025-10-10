@@ -43,7 +43,7 @@ export class TicketService {
           as: 'round',
         },
       },
-      { $match: { 'round.is_public_winner': false } },
+      { $match: { 'round.finish_time': 0 } },
       { $unwind: '$round' },
       {
         $match: {
@@ -126,7 +126,7 @@ export class TicketService {
           { $unwind: '$round' },
           {
             $match: {
-              'round.is_public_winner': true,
+              'round.finish_time': { $gt: 0 },
               'round.pool_type': Number(pool_type),
             },
           },
@@ -331,13 +331,13 @@ export class TicketService {
             from: 'round-infos',
             localField: 'round_id',
             foreignField: 'current_round_id',
-            as: 'round-info',
+            as: 'round_info',
           },
         },
-        { $unwind: '$round-info' },
+        { $unwind: '$round_info' },
         {
           $match: {
-            $expr: { $eq: ['$round-info.pool_type', '$pool_type'] },
+            $expr: { $eq: ['$round_info.pool_type', '$pool_type'] },
           },
         },
       ]),
