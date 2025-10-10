@@ -1,14 +1,14 @@
 export const roundConfig = {
   0: {
     label: 'DAILY',
-    durationMs: 3 * 60 * 1000, // 1 day
+    durationMs: 5 * 60 * 1000, // 5 minutes
   },
   1: {
     label: 'WEEKLY',
-    durationMs: 7 * 60 * 1000, // 7 days
+    durationMs: 10 * 60 * 1000, // 10 minutes
   },
   2: {
     label: 'MONTHLY',
-    durationMs: 10 * 60 * 1000, // 30 days
+    durationMs: 30 * 60 * 1000, // 30 minutes
   },
 };
