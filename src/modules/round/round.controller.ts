@@ -8,11 +8,6 @@ import { RoundListDto } from './dto/round-list.dto';
 export class RoundController {
   constructor(private readonly roundService: RoundService) {}
 
-  @Get()
-  syncTickets() {
-    return this.roundService.syncWeb3Rounds(0);
-  }
-
   @Public()
   @Get('list')
   list(@Query() roundListDto: RoundListDto) {
@@ -24,8 +19,8 @@ export class RoundController {
   }
 
   @Public()
-  @Get('random')
-  excuteRandomNumberInRound() {
-    return this.roundService.excuteRandomNumberInRound(0);
+  @Get('upcoming')
+  async upcoming() {
+    return this.roundService.upcoming();
   }
 }

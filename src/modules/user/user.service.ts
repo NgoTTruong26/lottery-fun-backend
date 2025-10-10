@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import {
   Aggregate,
@@ -21,6 +21,7 @@ import {
   USER_REFERRALS_MODEL,
   UserReferralDocument,
 } from './schemas/user-referral.schema';
+import { UpdateProfileDto } from './dto/update-profile-dto';
 
 @Injectable()
 export class UserService {
@@ -107,48 +108,37 @@ export class UserService {
 
   getUsersEligibleWithReferral(referralType: ReferralType) {
     let config = referralConfig[referralType];
-    return this.userPointModel.aggregate([
-      {
-        $match: {
-          num_referrals: { $gt: config.threshold },
-          [config.flag]: false,
-        },
-      },
-      {
-        $lookup: {
-          from: 'user-referrals',
-          localField: 'user_id',
-          foreignField: 'referrer_id',
-          as: 'referrals',
-        },
-      },
-      { $unwind: '$referrals' },
-      {
-        $lookup: {
-          from: 'tickets',
-          localField: 'referrals.referred_user_address',
-          foreignField: 'address',
-          as: 'referredTickets',
-        },
-      },
-      {
-        $match: { 'referredTickets.0': { $exists: true } },
-      },
+    const matchStage = {
+      num_referrals: { $gt: config.threshold },
+      [config.flag]: false,
+    };
+
+    const pipeline = [
+      ...this.referralAggregate(matchStage),
       {
         $group: {
           _id: '$_id',
         },
       },
-    ]);
+    ];
+
+    return this.userPointModel.aggregate(pipeline);
   }
 
   referralCount(address: string) {
-    return this.userPointModel.aggregate([
-      {
-        $match: {
-          address,
-        },
-      },
+    const matchStage = { address };
+
+    const pipeline = [
+      ...this.referralAggregate(matchStage),
+      { $count: 'total_referral' },
+    ];
+
+    return this.userPointModel.aggregate(pipeline);
+  }
+
+  private referralAggregate(matchStage: any) {
+    return [
+      { $match: matchStage },
       {
         $lookup: {
           from: 'user-referrals',
@@ -167,12 +157,22 @@ export class UserService {
         },
       },
       {
-        $match: { 'referredTickets.0': { $exists: true } },
+        $lookup: {
+          from: 'opened-packs',
+          localField: 'referrals.referred_user_address',
+          foreignField: 'address',
+          as: 'referredPacks',
+        },
       },
       {
-        $count: 'total_referral',
+        $match: {
+          $or: [
+            { 'referredTickets.0': { $exists: true } },
+            { 'referredPacks.0': { $exists: true } },
+          ],
+        },
       },
-    ]);
+    ];
   }
 
   // User points
@@ -181,6 +181,7 @@ export class UserService {
     update: { [key: string]: any },
     session?: ClientSession,
   ) {
+    console.log(query, update);
     return this.userPointModel.updateOne(query, update, {
       session,
       upsert: true,
@@ -219,7 +220,7 @@ export class UserService {
   }
 
   async processReferralBonuses(referralType: ReferralType) {
-    if (!referralType) return;
+    if (referralType === undefined) return;
     try {
       const userPoints = await this.getUsersEligibleWithReferral(referralType);
       if (!userPoints.length) return;
@@ -287,5 +288,112 @@ export class UserService {
     return {
       total_users: totalUsers,
     };
+  }
+
+  async updateProfile(
+    userId: Types.ObjectId,
+    updateProfileDto: UpdateProfileDto,
+  ) {
+    try {
+      const [user, referrer] = await Promise.all([
+        this.getUserWithReferredBy({ _id: userId }),
+        this.findOne({ referral_code: updateProfileDto.referred_by }),
+      ]);
+
+      if (!user) {
+        throw Error('User not found');
+      }
+
+      if (updateProfileDto.referred_by?.length) {
+        if (
+          user?.referred_by_code?.length &&
+          user?.referred_by_code !== updateProfileDto.referred_by
+        ) {
+          throw new BadRequestException('Cannot update referrer');
+        }
+
+        if (!referrer) {
+          throw new BadRequestException('Referral code not found');
+        }
+
+        if (user._id.toString() === referrer._id.toString()) {
+          throw new BadRequestException(
+            'Cannot apply the referral code using your code',
+          );
+        }
+        const updateData: any = {};
+        if (updateProfileDto.username) {
+          const existUsername = await this.findOne({
+            _id: { $ne: userId },
+            username: updateProfileDto.username,
+          });
+          if (existUsername) {
+            throw new BadRequestException('Username already exist!');
+          }
+          updateData.username = updateProfileDto.username;
+        }
+
+        const session = await this.connection.startSession();
+        return session.withTransaction(async () => {
+          if (!user?.referred_by_code?.length && referrer) {
+            await this.userPointModel.updateOne(
+              { user_id: referrer._id, address: referrer.address },
+              { $inc: { num_referrals: 1 } },
+              { session, upsert: true },
+            );
+            this.createUserReferrals(
+              referrer._id,
+              user._id,
+              referrer.address,
+              user.address,
+              session,
+            );
+          }
+          return this.userModel.findOneAndUpdate({ _id: userId }, updateData, {
+            session,
+            returnDocument: 'after',
+          });
+        });
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async getUserWithReferredBy(query: {
+    [key: string]: any;
+  }): Promise<UserDocument | null> {
+    const [user] = await this.userModel.aggregate([
+      {
+        $match: query,
+      },
+      {
+        $lookup: {
+          from: USER_REFERRALS_MODEL,
+          localField: '_id',
+          foreignField: 'referred_user_id',
+          as: 'user_referrals',
+        },
+      },
+      {
+        $addFields: { referrer_id: { $first: '$user_referrals.referrer_id' } },
+      },
+      {
+        $lookup: {
+          from: USERS_MODEL,
+          localField: 'referrer_id',
+          foreignField: '_id',
+          as: 'referrers',
+        },
+      },
+      {
+        $addFields: {
+          referred_by: { $first: '$user_referrals.referrer_id' },
+          referred_by_code: { $first: '$referrers.referral_code' },
+        },
+      },
+    ]);
+
+    return user;
   }
 }

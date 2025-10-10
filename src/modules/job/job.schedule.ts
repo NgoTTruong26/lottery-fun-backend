@@ -39,7 +39,7 @@ export class JobSchedule {
     private readonly jobQueue: Queue,
   ) {}
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_30_SECONDS)
   async syncWeb3Tickets() {
     await this.jobQueue.add(
       SYNC_WEB3_TICKET_JOB,
@@ -51,7 +51,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_30_SECONDS)
   async syncWeb3RoundResultDaily() {
     await this.jobQueue.add(
       SYNC_WEB3_ROUND_DAILY_JOB,
@@ -63,7 +63,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_30_SECONDS)
   async syncWeb3RoundResultWeekly() {
     await this.jobQueue.add(
       SYNC_WEB3_ROUND_WEEKLY_JOB,
@@ -75,7 +75,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_30_SECONDS)
   async syncWeb3RoundResultMonthly() {
     await this.jobQueue.add(
       SYNC_WEB3_ROUND_MONTHLY_JOB,
@@ -87,7 +87,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_5_MINUTES)
+  @Cron(CronExpression.EVERY_MINUTE)
   async calcRoundResultsJob() {
     await this.jobQueue.add(
       CALC_WINNING_COUNTS_JOB,
@@ -111,7 +111,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async processReferralCommonBonus() {
     await this.jobQueue.add(
       PROCESS_REFERRAL_COMMON_BONUS_JOB,
@@ -125,7 +125,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async processReferralRareBonus() {
     await this.jobQueue.add(
       PROCESS_REFERRAL_RARE_BONUS_JOB,
@@ -139,7 +139,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async processReferralAllBonus() {
     await this.jobQueue.add(
       PROCESS_REFERRAL_ALL_BONUS_JOB,

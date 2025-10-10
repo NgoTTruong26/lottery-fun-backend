@@ -21,7 +21,8 @@ export class Web3Service {
   private lotteryFunContract: Contract<typeof LotteryFunContractABI>;
   private lotteryRandomContract: Contract<typeof LotteryRandomContractABI>;
 
-  private operatorAccount: ethers.Wallet;
+  private operatorLotteryAccount: ethers.Wallet;
+  private operatorRandomAccount: ethers.Wallet;
   private provider: ethers.providers.JsonRpcProvider;
   private lotteryFunContractAddress: string;
   private lotteryRandomContractAddress: string;
@@ -34,13 +35,20 @@ export class Web3Service {
       this.configService.RPC_URL,
     );
 
-    this.operatorAccount = new ethers.Wallet(
-      this.configService.OPERATOR_PRIVATE_KEY,
+    this.operatorLotteryAccount = new ethers.Wallet(
+      this.configService.OPERATOR_LOTTERY_PRIVATE_KEY,
       this.provider,
     );
 
-    this.web3.eth.accounts.wallet.add(this.operatorAccount.privateKey);
-    this.web3.eth.defaultAccount = this.operatorAccount.address;
+    this.operatorRandomAccount = new ethers.Wallet(
+      this.configService.OPERATOR_RANDOM_PRIVATE_KEY,
+      this.provider,
+    );
+
+    this.web3.eth.accounts.wallet.add(this.operatorLotteryAccount.privateKey);
+    this.web3.eth.accounts.wallet.add(this.operatorRandomAccount.privateKey);
+
+    this.web3.eth.defaultAccount = this.operatorLotteryAccount.address;
 
     // Lottery fun contract
     this.lotteryFunContractAddress = this.configService.CONTRACT_ADDRESS;
@@ -193,12 +201,12 @@ export class Web3Service {
       const { ptype, roundId, winnerNumbers, winnerCounts } = params;
       const [gasPrice, nonce] = await Promise.all([
         this.getGasPrice(),
-        this.getNextNonce(this.operatorAccount.address),
+        this.getNextNonce(this.operatorLotteryAccount.address),
       ]);
       const tx = await this.lotteryFunContract.methods
         .finishRound(ptype, roundId, winnerNumbers, winnerCounts)
         .send({
-          from: this.operatorAccount.address,
+          from: this.operatorLotteryAccount.address,
           nonce: `0x${Number(nonce).toString(16)}`,
           gasPrice,
         });
@@ -217,12 +225,12 @@ export class Web3Service {
       const { referralType, address } = params;
       const [gasPrice, nonce] = await Promise.all([
         this.getGasPrice(),
-        this.getNextNonce(this.operatorAccount.address),
+        this.getNextNonce(this.operatorLotteryAccount.address),
       ]);
       const tx = await this.lotteryFunContract.methods
         .bonusReferral(referralType, address)
         .send({
-          from: this.operatorAccount.address,
+          from: this.operatorLotteryAccount.address,
           nonce: `0x${Number(nonce).toString(16)}`,
           gasPrice,
         });
@@ -237,14 +245,17 @@ export class Web3Service {
     try {
       const [gasPrice, nonce] = await Promise.all([
         this.getGasPrice(),
-        this.getNextNonce(this.operatorAccount.address),
+        this.getNextNonce(this.operatorRandomAccount.address),
       ]);
 
-      await this.lotteryRandomContract.methods.requestNumber(pType).send({
-        from: this.operatorAccount.address,
-        nonce: `0x${Number(nonce).toString(16)}`,
-        gasPrice,
-      });
+      const tx = await this.lotteryRandomContract.methods
+        .requestNumber(pType)
+        .send({
+          from: this.operatorRandomAccount.address,
+          nonce: `0x${Number(nonce).toString(16)}`,
+          gasPrice,
+        });
+      return tx.transactionHash;
     } catch (error) {
       console.error('Error requestNumber:', error);
       throw error;

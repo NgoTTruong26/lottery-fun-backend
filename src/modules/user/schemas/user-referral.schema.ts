@@ -12,10 +12,10 @@ export class UserReferral {
   @Prop({ required: true, type: String })
   referrer_address: string;
 
-  @Prop({ required: true, unique: true, type: Types.ObjectId })
+  @Prop({ required: true, type: Types.ObjectId })
   referred_user_id: number;
 
-  @Prop({ required: true, unique: true, type: String })
+  @Prop({ required: true, type: String })
   referred_user_address: string;
 }
 export type UserReferralDocument = HydratedDocument<UserReferral>;

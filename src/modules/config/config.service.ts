@@ -22,7 +22,8 @@ export class ConfigService {
   public MAX_TICKET: number;
   public MAX_ROUND: number;
   public MAX_USER_CLAIM_REFERRAL: number;
-  public OPERATOR_PRIVATE_KEY: string;
+  public OPERATOR_LOTTERY_PRIVATE_KEY: string;
+  public OPERATOR_RANDOM_PRIVATE_KEY: string;
 
   public MAX_OPENED_PACK_SIGNATURE: number;
 
@@ -54,8 +55,12 @@ export class ConfigService {
     this.MAX_ROUND_SYNC = 5;
     this.MAX_TICKET = 100;
     this.MAX_ROUND = 5;
-    this.OPERATOR_PRIVATE_KEY = this.configService.get<string>(
-      'OPERATOR_PRIVATE_KEY',
+    this.OPERATOR_LOTTERY_PRIVATE_KEY = this.configService.get<string>(
+      'OPERATOR_LOTTERY_PRIVATE_KEY',
+      '',
+    );
+    this.OPERATOR_RANDOM_PRIVATE_KEY = this.configService.get<string>(
+      'OPERATOR_RANDOM_PRIVATE_KEY',
       '',
     );
     this.MAX_USER_CLAIM_REFERRAL = 100;

@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { User } from 'src/common/decorators/user.decorator';
 import { UserDocument } from './schemas/user.schema';
@@ -7,6 +7,8 @@ import { CreatedTicketsListDto } from './dto/created-tickets-list.dto';
 import { TicketService } from '../ticket/ticket.service';
 import { Public } from 'src/common/decorators/set-metadata.decorator';
 import { UserLeaderboardDto } from './dto/user-leaderboard.dto';
+import { UpdateProfileDto } from './dto/update-profile-dto';
+import { GetActiveTicketsListDto } from './dto/get-active-tickets-list.dto';
 
 @Controller('user')
 export class UserController {
@@ -27,13 +29,26 @@ export class UserController {
   }
 
   @Get('created-tickets')
-  createdCoins(
+  createdTickets(
     @User() user: UserDocument,
     @Query() createdTicketsListDto: CreatedTicketsListDto,
   ) {
     return this.ticketService.getCreatedTickets(
       user.address,
       createdTicketsListDto,
+    );
+  }
+
+  @Get('active-tickets')
+  getActiveTickets(
+    @User() user: UserDocument,
+    @Query() getActiveTicketsListDto: GetActiveTicketsListDto,
+  ) {
+    return this.ticketService.getActiveTickets(
+      user.address,
+      Number(getActiveTicketsListDto.pool_type),
+      Number(getActiveTicketsListDto.pageNumber),
+      Number(getActiveTicketsListDto.pageSize),
     );
   }
 
@@ -50,5 +65,16 @@ export class UserController {
   @Get('referral-count')
   referralCount(@User() user: UserDocument) {
     return this.userService.referralCount(user.address);
+  }
+
+  @Post('update-profile')
+  updateProfile(
+    @User() user: UserDocument,
+    @Body() updateProlifeDto: UpdateProfileDto,
+  ) {
+    return this.userService.updateProfile(
+      new Types.ObjectId(user._id),
+      updateProlifeDto,
+    );
   }
 }

@@ -126,7 +126,7 @@ export class TicketService {
           { $unwind: '$round' },
           {
             $match: {
-              // 'round.is_public_winner': false,
+              'round.is_public_winner': true,
               'round.pool_type': Number(pool_type),
             },
           },
@@ -307,6 +307,37 @@ export class TicketService {
             total_reward: 1,
             total_wins: 1,
             username: '$user.username',
+          },
+        },
+      ]),
+      pageNumber,
+      pageSize,
+    );
+  }
+
+  async getActiveTickets(
+    address: string,
+    pool_type: PoolType,
+    pageNumber: number,
+    pageSize: number,
+  ) {
+    return this.getPaginate(
+      this.ticketModel.aggregate([
+        {
+          $match: { pool_type, address },
+        },
+        {
+          $lookup: {
+            from: 'round-infos',
+            localField: 'round_id',
+            foreignField: 'current_round_id',
+            as: 'round-info',
+          },
+        },
+        { $unwind: '$round-info' },
+        {
+          $match: {
+            $expr: { $eq: ['$round-info.pool_type', '$pool_type'] },
           },
         },
       ]),
