@@ -1,6 +1,6 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
-import { Cron } from '@nestjs/schedule';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { Queue } from 'bullmq';
 import {
   DAILY_RANDOM_JOB,
@@ -21,7 +21,7 @@ export class RoundSchedule {
     this.executeRandomMonthlyRoundsJob();
   }
 
-  @Cron('0 */9 * * * *')
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async executeRandomDailyRoundsJob() {
     await this.roundQueue.add(
       DAILY_RANDOM_JOB,
@@ -32,7 +32,7 @@ export class RoundSchedule {
     );
   }
 
-  @Cron('0 */29 * * * *')
+  @Cron(CronExpression.EVERY_10_MINUTES)
   async executeRandomWeeklyRoundsJob() {
     await this.roundQueue.add(
       WEEKLY_RANDOM_JOB,
@@ -43,7 +43,7 @@ export class RoundSchedule {
     );
   }
 
-  @Cron('0 */59 * * * *')
+  @Cron(CronExpression.EVERY_30_MINUTES)
   async executeRandomMonthlyRoundsJob() {
     await this.roundQueue.add(
       MONTHLY_RANDOM_JOB,
