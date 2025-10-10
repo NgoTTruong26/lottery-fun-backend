@@ -4,7 +4,6 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { Queue } from 'bullmq';
 import {
   CALC_WINNING_COUNTS_JOB,
-  FINISH_ROUND_JOB,
   JOB_PROCESSOR,
   PROCESS_REFERRAL_ALL_BONUS_JOB,
   PROCESS_REFERRAL_COMMON_BONUS_JOB,
@@ -28,7 +27,6 @@ const JobPriority = {
   PROCESS_REFERRAL_COMMON_BONUS_JOB: 2,
   PROCESS_REFERRAL_RARE_BONUS_JOB: 2,
   PROCESS_REFERRAL_ALL_BONUS_JOB: 2,
-  FINISH_ROUND_JOB: 1,
   SYNC_CONTRACT_EVENT_JOB: 3,
 };
 
@@ -39,7 +37,7 @@ export class JobSchedule {
     private readonly jobQueue: Queue,
   ) {}
 
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  @Cron(CronExpression.EVERY_10_SECONDS)
   async syncWeb3Tickets() {
     await this.jobQueue.add(
       SYNC_WEB3_TICKET_JOB,
@@ -95,18 +93,6 @@ export class JobSchedule {
       {
         jobId: CALC_WINNING_COUNTS_JOB,
         priority: JobPriority.CALC_WINNING_COUNTS_JOB,
-      },
-    );
-  }
-
-  @Cron(CronExpression.EVERY_30_SECONDS)
-  async finishRoundsJob() {
-    await this.jobQueue.add(
-      FINISH_ROUND_JOB,
-      {},
-      {
-        jobId: FINISH_ROUND_JOB,
-        priority: JobPriority.FINISH_ROUND_JOB,
       },
     );
   }

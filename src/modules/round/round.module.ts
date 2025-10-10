@@ -1,18 +1,17 @@
+import { BullModule } from '@nestjs/bullmq';
 import { forwardRef, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { ROUND_PROCESSOR } from 'src/common/constants/jobs/round';
 import { ConfigModule } from '../config/config.module';
-import { JobModule } from '../job/job.module';
 import { LogModule } from '../log/log.module';
 import { TicketModule } from '../ticket/ticket.module';
 import { Web3Module } from '../web3/web3.module';
+import { RoundController } from './round.controller';
+import { RoundProcessor } from './round.processor';
+import { RoundSchedule } from './round.schedule';
 import { RoundService } from './round.service';
 import { ROUND_INFO_MODEL, RoundInfoSchema } from './schemas/round-info.schema';
 import { ROUND_MODEL, RoundSchema } from './schemas/round.schema';
-import { RoundController } from './round.controller';
-import { RoundSchedule } from './round.schedule';
-import { RoundProcessor } from './round.processor';
-import { BullModule } from '@nestjs/bullmq';
-import { ROUND_PROCESSOR } from 'src/common/constants/jobs/round';
 
 @Module({
   imports: [
@@ -23,7 +22,6 @@ import { ROUND_PROCESSOR } from 'src/common/constants/jobs/round';
     ]),
     forwardRef(() => Web3Module),
     forwardRef(() => TicketModule),
-    forwardRef(() => JobModule),
     ConfigModule,
     LogModule,
   ],

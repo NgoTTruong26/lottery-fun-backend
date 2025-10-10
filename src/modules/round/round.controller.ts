@@ -2,6 +2,7 @@ import { Controller, Get, Query } from '@nestjs/common';
 import { Public } from 'src/common/decorators/set-metadata.decorator';
 import { RoundService } from './round.service';
 import { RoundListDto } from './dto/round-list.dto';
+import { CurrentRoundDto } from './dto/current-round.dto';
 
 @Public()
 @Controller('round')
@@ -19,20 +20,14 @@ export class RoundController {
   }
 
   @Public()
-  @Get('syncWeb3Rounds')
-  syncWeb3Rounds() {
-    return this.roundService.syncWeb3Rounds(0);
-  }
-
-  @Public()
-  @Get('excuteRandomNumberInRound')
-  excuteRandomNumberInRound() {
-    return this.roundService.excuteRandomNumberInRound(0);
-  }
-
-  @Public()
   @Get('upcoming')
-  async upcoming() {
+  upcoming() {
     return this.roundService.upcoming();
+  }
+
+  @Public()
+  @Get('current')
+  currentRound(@Query() currentRoundDto: CurrentRoundDto) {
+    return this.roundService.currentRound(currentRoundDto.pool_type);
   }
 }

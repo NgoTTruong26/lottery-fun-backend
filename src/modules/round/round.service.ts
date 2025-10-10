@@ -4,7 +4,6 @@ import { Aggregate, ClientSession, Connection, PaginateModel } from 'mongoose';
 import { roundConfig } from 'src/common/config/round.config';
 import { PoolType } from 'src/common/enums/pool-type.enum';
 import { ConfigService } from '../config/config.service';
-import { JobSchedule } from '../job/job.schedule';
 import { LogService } from '../log/log.service';
 import { TicketService } from '../ticket/ticket.service';
 import { Web3Service } from '../web3/web3.service';
@@ -23,8 +22,6 @@ export class RoundService {
     private readonly roundInfoModel: PaginateModel<RoundInfoDocument>,
     @Inject(forwardRef(() => TicketService))
     private readonly ticketService: TicketService,
-    @Inject(forwardRef(() => JobSchedule))
-    private readonly jobSchedule: JobSchedule,
     private readonly configService: ConfigService,
     private readonly web3Service: Web3Service,
     private readonly logService: LogService,
@@ -213,7 +210,7 @@ export class RoundService {
 
         await this.findOneAndUpdate(
           { _id: round._id },
-          { $inc: { tickets_calc: 1 } },
+          { $inc: { tickets_count: 1 } },
           session,
         );
       });
@@ -289,8 +286,6 @@ export class RoundService {
           session,
         );
       });
-
-      this.jobSchedule.calcRoundResultsJob();
     } catch (error) {
       this.logService.logError(error, 'syncWeb3Rounds');
       throw error;
@@ -310,7 +305,6 @@ export class RoundService {
       });
 
       if (!txHash) return;
-
       const unix_timestamp = Math.floor(Date.now() / 1000);
 
       await this.findOneAndUpdate(
@@ -328,7 +322,7 @@ export class RoundService {
     }
   }
 
-  async upcoming() {
+  upcoming() {
     return this.roundInfoModel
       .findOne()
       .sort({
@@ -337,27 +331,34 @@ export class RoundService {
       .lean();
   }
 
+  currentRound(pool_type: PoolType) {
+    return this.roundInfoModel
+      .findOne({
+        pool_type: Number(pool_type),
+      })
+      .select('round_finish_at round_start_at pool_type')
+      .lean();
+  }
+
   async excuteRandomNumberInRound(pool_type: PoolType) {
     if (pool_type === undefined) return;
     try {
       const tx = await this.web3Service.requestNumber(pool_type);
-      const current_round_id = await this.web3Service.currentRoundId(pool_type);
-      if (tx && current_round_id) {
-        const now = new Date();
-        const { durationMs } = roundConfig[pool_type];
-        const finishTime = new Date(now.getTime() + durationMs);
-        await this.roundInfoModel.findOneAndUpdate(
-          {
-            pool_type,
-          },
-          {
-            round_start_at: now,
-            round_finish_at: finishTime,
-            current_round_id,
-          },
-          {},
-        );
-      }
+      if (!tx) return;
+      const now = new Date();
+      const { durationMs } = roundConfig[pool_type];
+      const finishTime = new Date(now.getTime() + durationMs);
+      await this.roundInfoModel.findOneAndUpdate(
+        {
+          pool_type,
+        },
+        {
+          round_start_at: now,
+          round_finish_at: finishTime,
+          request_random_number_tx: tx,
+        },
+        {},
+      );
     } catch (error) {
       await this.logService.logError(error, 'excuteGenerateNumberInRound');
       throw error;

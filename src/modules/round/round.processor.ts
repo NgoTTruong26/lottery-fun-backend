@@ -7,8 +7,9 @@ import {
 } from 'src/common/constants/jobs/round';
 import { RoundService } from './round.service';
 import { Job } from 'bullmq';
+import { FINISH_ROUND_JOB } from 'src/common/constants/jobs/job';
 
-@Processor(ROUND_PROCESSOR)
+@Processor(ROUND_PROCESSOR, { concurrency: 1 })
 export class RoundProcessor extends WorkerHost {
   constructor(private readonly roundService: RoundService) {
     super();
@@ -20,6 +21,11 @@ export class RoundProcessor extends WorkerHost {
       case WEEKLY_RANDOM_JOB:
       case MONTHLY_RANDOM_JOB:
         await this.roundService.excuteRandomNumberInRound(job.data.pType);
+        break;
+
+      // execute finish round
+      case FINISH_ROUND_JOB:
+        await this.roundService.executeFinishRounds();
         break;
     }
   }

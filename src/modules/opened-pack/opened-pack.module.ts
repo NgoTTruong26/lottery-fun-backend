@@ -8,7 +8,6 @@ import {
   OPENED_PACK_MODEL,
   OpenedPackSchema,
 } from './schema/opened-pack.schema';
-import { OpenedPackController } from './opened-pack.controller';
 import { ConfigModule } from '../config/config.module';
 
 @Module({
@@ -20,7 +19,6 @@ import { ConfigModule } from '../config/config.module';
     ConfigModule,
     LogModule,
   ],
-  controllers: [OpenedPackController],
   providers: [OpenedPackService],
   exports: [OpenedPackService],
 })

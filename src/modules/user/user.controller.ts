@@ -44,11 +44,14 @@ export class UserController {
     @User() user: UserDocument,
     @Query() getActiveTicketsListDto: GetActiveTicketsListDto,
   ) {
+    const { pool_type, round_id, pageNumber, pageSize } =
+      getActiveTicketsListDto;
     return this.ticketService.getActiveTickets(
       user.address,
-      Number(getActiveTicketsListDto.pool_type),
-      Number(getActiveTicketsListDto.pageNumber),
-      Number(getActiveTicketsListDto.pageSize),
+      Number(pool_type),
+      Number(round_id),
+      Number(pageNumber),
+      Number(pageSize),
     );
   }
 

@@ -51,10 +51,10 @@ export class ConfigService {
       '',
     );
 
-    this.MAX_TICKET_SYNC = 5;
-    this.MAX_ROUND_SYNC = 5;
+    this.MAX_TICKET_SYNC = 100;
+    this.MAX_ROUND_SYNC = 100;
     this.MAX_TICKET = 100;
-    this.MAX_ROUND = 5;
+    this.MAX_ROUND = 50;
     this.OPERATOR_LOTTERY_PRIVATE_KEY = this.configService.get<string>(
       'OPERATOR_LOTTERY_PRIVATE_KEY',
       '',

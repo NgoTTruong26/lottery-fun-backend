@@ -13,8 +13,8 @@ export class RoundInfo {
   @Prop({ required: true, enum: PoolType })
   pool_type: PoolType;
 
-  @Prop({ default: 1, type: Number })
-  current_round_id: number;
+  @Prop({ default: null, type: String })
+  request_random_number_tx: string;
 
   @Prop({ default: null, type: Date })
   round_start_at: Date;

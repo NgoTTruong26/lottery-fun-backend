@@ -1,17 +1,16 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
-import { TICKET_MODEL, TicketDocument } from './schemas/ticket.schema';
 import { Aggregate, ClientSession, Connection, PaginateModel } from 'mongoose';
+import { PoolType } from 'src/common/enums/pool-type.enum';
+import { ConfigService } from '../config/config.service';
+import { LogService } from '../log/log.service';
+import { CreatedTicketsListDto } from '../user/dto/created-tickets-list.dto';
+import { Web3Service } from '../web3/web3.service';
 import {
   TICKET_INFO_MODEL,
   TicketInfoDocument,
 } from './schemas/ticket-info.schema';
-import { LogService } from '../log/log.service';
-import { Web3Service } from '../web3/web3.service';
-import { ConfigService } from '../config/config.service';
-import { PoolType } from 'src/common/enums/pool-type.enum';
-import { RoundService } from '../round/round.service';
-import { CreatedTicketsListDto } from '../user/dto/created-tickets-list.dto';
+import { TICKET_MODEL, TicketDocument } from './schemas/ticket.schema';
 
 @Injectable()
 export class TicketService {
@@ -318,27 +317,14 @@ export class TicketService {
   async getActiveTickets(
     address: string,
     pool_type: PoolType,
+    round_id: number,
     pageNumber: number,
     pageSize: number,
   ) {
     return this.getPaginate(
       this.ticketModel.aggregate([
         {
-          $match: { pool_type, address },
-        },
-        {
-          $lookup: {
-            from: 'round-infos',
-            localField: 'round_id',
-            foreignField: 'current_round_id',
-            as: 'round_info',
-          },
-        },
-        { $unwind: '$round_info' },
-        {
-          $match: {
-            $expr: { $eq: ['$round_info.pool_type', '$pool_type'] },
-          },
+          $match: { pool_type, address, round_id },
         },
       ]),
       pageNumber,
