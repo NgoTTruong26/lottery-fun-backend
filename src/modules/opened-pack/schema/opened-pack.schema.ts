@@ -3,7 +3,7 @@ import { Document } from 'mongoose';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Options } from 'src/common/config/mongoose.config';
 
-export const OPENED_PACK_MODEL = 'opened-pack';
+export const OPENED_PACK_MODEL = 'opened-packs';
 
 @Schema(Options)
 export class OpenedPack {

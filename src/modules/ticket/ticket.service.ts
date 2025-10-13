@@ -342,4 +342,61 @@ export class TicketService {
       pageSize,
     );
   }
+
+  getRecentTickets(pageNumber: number, pageSize: number) {
+    return this.getPaginate(
+      this.ticketModel.aggregate([
+        {
+          $project: {
+            _id: 1,
+            buy_time: 1,
+            type: { $literal: 'ticket' },
+            address: 1,
+            extra: {
+              pool_type: '$pool_type',
+            },
+          },
+        },
+        {
+          $unionWith: {
+            coll: 'opened-packs',
+            pipeline: [
+              {
+                $project: {
+                  _id: 1,
+                  buy_time: 1,
+                  type: { $literal: 'ticket' },
+                  extra: {
+                    referral_type: 'referral_type',
+                  },
+                },
+              },
+            ],
+          },
+        },
+        {
+          $sort: { buy_time: -1 },
+        },
+        {
+          $lookup: {
+            from: 'users',
+            localField: 'address',
+            foreignField: 'address',
+            as: 'user',
+            pipeline: [
+              {
+                $project: {
+                  _id: 0,
+                  username: 1,
+                },
+              },
+            ],
+          },
+        },
+        { $unwind: '$user' },
+      ]),
+      pageNumber,
+      pageSize,
+    );
+  }
 }
