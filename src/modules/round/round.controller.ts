@@ -9,7 +9,6 @@ import { CurrentRoundDto } from './dto/current-round.dto';
 export class RoundController {
   constructor(private readonly roundService: RoundService) {}
 
-  @Public()
   @Get('list')
   list(@Query() roundListDto: RoundListDto) {
     return this.roundService.list(
@@ -19,13 +18,11 @@ export class RoundController {
     );
   }
 
-  @Public()
   @Get('upcoming')
   upcoming() {
     return this.roundService.upcoming();
   }
 
-  @Public()
   @Get('current')
   currentRound(@Query() currentRoundDto: CurrentRoundDto) {
     return this.roundService.currentRound(currentRoundDto.pool_type);

@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { Queue } from 'bullmq';
 import {
+  CALC_REWARD_TICKET_JOB,
   CALC_WINNING_COUNTS_JOB,
   JOB_PROCESSOR,
   PROCESS_REFERRAL_ALL_BONUS_JOB,
@@ -28,6 +29,7 @@ const JobPriority = {
   PROCESS_REFERRAL_RARE_BONUS_JOB: 2,
   PROCESS_REFERRAL_ALL_BONUS_JOB: 2,
   SYNC_CONTRACT_EVENT_JOB: 3,
+  CALC_REWARD_TICKET_JOB: 2,
 };
 
 @Injectable()
@@ -81,6 +83,18 @@ export class JobSchedule {
       {
         jobId: SYNC_WEB3_ROUND_MONTHLY_JOB,
         priority: JobPriority.SYNC_WEB3_ROUND_MONTHLY_JOB,
+      },
+    );
+  }
+
+  @Cron(CronExpression.EVERY_30_SECONDS)
+  async calcRewardTicketsJob() {
+    await this.jobQueue.add(
+      CALC_REWARD_TICKET_JOB,
+      {},
+      {
+        jobId: CALC_REWARD_TICKET_JOB,
+        priority: JobPriority.CALC_REWARD_TICKET_JOB,
       },
     );
   }

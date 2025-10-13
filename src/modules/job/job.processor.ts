@@ -2,6 +2,7 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { forwardRef, Inject } from '@nestjs/common';
 import { Job } from 'bullmq';
 import {
+  CALC_REWARD_TICKET_JOB,
   CALC_WINNING_COUNTS_JOB,
   JOB_PROCESSOR,
   PROCESS_REFERRAL_ALL_BONUS_JOB,
@@ -50,6 +51,11 @@ export class JobProcessor extends WorkerHost {
       // calc winning count
       case CALC_WINNING_COUNTS_JOB:
         await this.roundService.calcRoundResults();
+        break;
+
+      // calc reward of tickets
+      case CALC_REWARD_TICKET_JOB:
+        await this.ticketService.processRewardTickets();
         break;
 
       // update referral bonus

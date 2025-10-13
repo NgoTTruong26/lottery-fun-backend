@@ -22,6 +22,7 @@ import {
   UserReferralDocument,
 } from './schemas/user-referral.schema';
 import { UpdateProfileDto } from './dto/update-profile-dto';
+import { Web3Service } from '../web3/web3.service';
 
 @Injectable()
 export class UserService {
@@ -32,6 +33,7 @@ export class UserService {
     private readonly userReferralModel: PaginateModel<UserReferralDocument>,
     @InjectModel(USER_POINTS_MODEL)
     private readonly userPointModel: PaginateModel<UserPointDocument>,
+    private readonly web3Service: Web3Service,
     private readonly logService: LogService,
 
     @InjectConnection()
@@ -109,15 +111,20 @@ export class UserService {
   getUsersEligibleWithReferral(referralType: ReferralType) {
     let config = referralConfig[referralType];
     const matchStage = {
-      num_referrals: { $gt: config.threshold },
+      num_referrals: { $gte: config.threshold },
       [config.flag]: false,
     };
-
     const pipeline = [
       ...this.referralAggregate(matchStage),
       {
         $group: {
           _id: '$_id',
+          num_groups_referral: { $sum: 1 },
+        },
+      },
+      {
+        $match: {
+          num_groups_referral: { $gte: config.threshold },
         },
       },
     ];
@@ -125,15 +132,27 @@ export class UserService {
     return this.userPointModel.aggregate(pipeline);
   }
 
-  referralCount(address: string) {
+  async referralInfo(address: string) {
     const matchStage = { address };
 
     const pipeline = [
       ...this.referralAggregate(matchStage),
-      { $count: 'total_referral' },
+      {
+        $group: {
+          _id: '$_id',
+          is_common_bonus: { $first: '$is_common_bonus' },
+          is_rare_bonus: { $first: '$is_rare_bonus' },
+          is_all_bonus: { $first: '$is_all_bonus' },
+          is_claimed_common: { $first: '$is_claimed_common' },
+          is_claimed_rare: { $first: '$is_claimed_rare' },
+          is_claimed_all: { $first: '$is_claimed_all' },
+          total_referral: { $sum: 1 },
+        },
+      },
     ];
 
-    return this.userPointModel.aggregate(pipeline);
+    const [result] = await this.userPointModel.aggregate(pipeline);
+    return result;
   }
 
   private referralAggregate(matchStage: any) {
@@ -218,12 +237,12 @@ export class UserService {
     return refCode;
   }
 
-  async processReferralBonuses(referralType: ReferralType) {
+  async processReferralBonuses(referralType: any) {
     if (referralType === undefined) return;
+
     try {
       const userPoints = await this.getUsersEligibleWithReferral(referralType);
       if (!userPoints.length) return;
-
       await Promise.allSettled(
         userPoints.map((userPoint) =>
           this.processReferralBonus({
@@ -391,5 +410,47 @@ export class UserService {
     ]);
 
     return user;
+  }
+
+  async claimReferral(address: string, referralType: ReferralType) {
+    const config = referralConfig[referralType];
+    const userPoint = await this.referralInfo(address);
+    if (!userPoint || !userPoint[config.flag]) {
+      throw new BadRequestException('Cannot claim referral');
+    }
+
+    const session = await this.connection.startSession();
+    return session.withTransaction(async () => {
+      const userPointOrigin = await this.findOneUserPointOriginAndUpdate(
+        {
+          _id: userPoint._id,
+        },
+        {
+          [config.is_claimed]: true,
+        },
+        session,
+      );
+
+      if (!userPointOrigin) return;
+
+      if (userPointOrigin[config.is_claimed]) {
+        throw new BadRequestException('User claimed!');
+      }
+
+      const tx = await this.web3Service.bonusReferral({
+        referralType,
+        address,
+      });
+
+      await this.findOneUserPointOriginAndUpdate(
+        {
+          _id: userPointOrigin._id,
+        },
+        {
+          [config.clamied_tx]: tx,
+        },
+        session,
+      );
+    });
   }
 }

@@ -104,9 +104,15 @@ export class TicketService {
       }
 
       if (start_date || end_date) {
-        matchQuery.createdAt = {};
-        if (start_date) matchQuery.createdAt.$gte = new Date(start_date);
-        if (end_date) matchQuery.createdAt.$lte = new Date(end_date);
+        matchQuery.finish_time = {};
+        if (start_date)
+          matchQuery.finish_time.$gte = Math.floor(
+            new Date(start_date).getTime() / 1000,
+          );
+        if (end_date)
+          matchQuery.finish_time.$lte = Math.floor(
+            new Date(end_date).getTime() / 1000,
+          );
       }
 
       return this.getPaginate(
@@ -127,6 +133,11 @@ export class TicketService {
             $match: {
               'round.finish_time': { $gt: 0 },
               'round.pool_type': Number(pool_type),
+            },
+          },
+          {
+            $sort: {
+              'round.finish_time': -1,
             },
           },
         ]),

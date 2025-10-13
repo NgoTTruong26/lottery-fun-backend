@@ -1,14 +1,15 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { Types } from 'mongoose';
+import { Public } from 'src/common/decorators/set-metadata.decorator';
 import { User } from 'src/common/decorators/user.decorator';
+import { TicketService } from '../ticket/ticket.service';
+import { ClaimReferralDto } from './dto/claim-referral.dto';
+import { CreatedTicketsListDto } from './dto/created-tickets-list.dto';
+import { GetActiveTicketsListDto } from './dto/get-active-tickets-list.dto';
+import { UpdateProfileDto } from './dto/update-profile-dto';
+import { UserLeaderboardDto } from './dto/user-leaderboard.dto';
 import { UserDocument } from './schemas/user.schema';
 import { UserService } from './user.service';
-import { CreatedTicketsListDto } from './dto/created-tickets-list.dto';
-import { TicketService } from '../ticket/ticket.service';
-import { Public } from 'src/common/decorators/set-metadata.decorator';
-import { UserLeaderboardDto } from './dto/user-leaderboard.dto';
-import { UpdateProfileDto } from './dto/update-profile-dto';
-import { GetActiveTicketsListDto } from './dto/get-active-tickets-list.dto';
 
 @Controller('user')
 export class UserController {
@@ -65,9 +66,9 @@ export class UserController {
     );
   }
 
-  @Get('referral-count')
-  referralCount(@User() user: UserDocument) {
-    return this.userService.referralCount(user.address);
+  @Get('referral-info')
+  referralInfo(@User() user: UserDocument) {
+    return this.userService.referralInfo(user.address);
   }
 
   @Post('update-profile')
@@ -78,6 +79,17 @@ export class UserController {
     return this.userService.updateProfile(
       new Types.ObjectId(user._id),
       updateProlifeDto,
+    );
+  }
+
+  @Post('claim-referral')
+  claimReferral(
+    @User() user: UserDocument,
+    @Body() claimReferralDto: ClaimReferralDto,
+  ) {
+    return this.userService.claimReferral(
+      user.address,
+      claimReferralDto.referral_type,
     );
   }
 }
