@@ -10,6 +10,7 @@ import {
   PROCESS_REFERRAL_COMMON_BONUS_JOB,
   PROCESS_REFERRAL_RARE_BONUS_JOB,
   SYNC_CONTRACT_EVENT_JOB,
+  SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
   SYNC_WEB3_ROUND_DAILY_JOB,
   SYNC_WEB3_ROUND_MONTHLY_JOB,
   SYNC_WEB3_ROUND_WEEKLY_JOB,
@@ -30,6 +31,7 @@ const JobPriority = {
   PROCESS_REFERRAL_ALL_BONUS_JOB: 2,
   SYNC_CONTRACT_EVENT_JOB: 3,
   CALC_REWARD_TICKET_JOB: 2,
+  SYNC_TICKETS_AFTER_ROUND_FINISH_JOB: 2,
 };
 
 @Injectable()
@@ -47,6 +49,18 @@ export class JobSchedule {
       {
         jobId: SYNC_WEB3_TICKET_JOB,
         priority: JobPriority.SYNC_WEB3_TICKET_JOB,
+      },
+    );
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  async syncTicketsAfterRoundFinish() {
+    await this.jobQueue.add(
+      SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
+      {},
+      {
+        jobId: SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
+        priority: JobPriority.SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
       },
     );
   }

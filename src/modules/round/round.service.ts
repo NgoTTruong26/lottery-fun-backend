@@ -322,11 +322,53 @@ export class RoundService {
     }
   }
 
-  upcoming() {
-    return this.roundInfoModel
-      .findOne()
+  async upcoming() {
+    const result = await this.roundInfoModel.aggregate([
+      {
+        $sort: {
+          round_finish_at: 1,
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          pool_type: 1,
+          round_finish_at: 1,
+          round_start_at: 1,
+        },
+      },
+      {
+        $limit: 1,
+      },
+      {
+        $lookup: {
+          from: 'rounds',
+          localField: 'pool_type',
+          foreignField: 'pool_type',
+          as: 'round',
+          pipeline: [
+            { $sort: { finish_time: -1 } },
+            { $limit: 1 },
+            {
+              $project: {
+                _id: 0,
+                winning_numbers: 1,
+              },
+            },
+          ],
+        },
+      },
+      { $unwind: '$round' },
+    ]);
+    return result;
+  }
+
+  latest(pool_type: PoolType) {
+    return this.roundModel
+      .findOne({ pool_type: Number(pool_type) })
+      .select('round_id winning_numbers finish_time pool_balance tickets_total')
       .sort({
-        round_finish_at: 1,
+        finish_time: -1,
       })
       .lean();
   }

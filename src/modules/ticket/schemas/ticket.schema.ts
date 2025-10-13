@@ -22,6 +22,9 @@ export class Ticket {
   reward_amount: number;
 
   @Prop({ default: 0, type: Number })
+  rewarded_amount: number;
+
+  @Prop({ default: 0, type: Number })
   winning_count: number;
 
   @Prop({ default: null, type: [Number] })

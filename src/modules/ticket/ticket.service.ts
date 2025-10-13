@@ -54,6 +54,29 @@ export class TicketService {
     ]);
   }
 
+  getUnsettledTickets() {
+    return this.ticketModel.aggregate([
+      { $match: { is_checked: false } },
+      {
+        $lookup: {
+          from: 'rounds',
+          localField: 'round_id',
+          foreignField: 'round_id',
+          as: 'round',
+        },
+      },
+      { $match: { 'round.finish_time': { $gt: 0 } } },
+      { $unwind: '$round' },
+      {
+        $match: {
+          $expr: { $eq: ['$round.pool_type', '$pool_type'] },
+        },
+      },
+
+      { $limit: this.configService.MAX_TICKET },
+    ]);
+  }
+
   findOne(query: { [key: string]: any }): Promise<TicketDocument | null> {
     return this.ticketModel.findOne(query);
   }
@@ -77,6 +100,121 @@ export class TicketService {
       page: pageNumber,
       limit: pageSize,
     });
+  }
+
+  getRecentTickets(pageNumber: number, pageSize: number) {
+    return this.getPaginate(
+      this.ticketModel.aggregate([
+        {
+          $project: {
+            _id: 1,
+            buy_time: 1,
+            type: { $literal: 'ticket' },
+            address: 1,
+            extra: {
+              pool_type: '$pool_type',
+            },
+          },
+        },
+        {
+          $unionWith: {
+            coll: 'opened-packs',
+            pipeline: [
+              {
+                $project: {
+                  _id: 1,
+                  buy_time: 1,
+                  type: { $literal: 'ticket' },
+                  extra: {
+                    referral_type: 'referral_type',
+                  },
+                },
+              },
+            ],
+          },
+        },
+        {
+          $sort: { buy_time: -1 },
+        },
+        {
+          $lookup: {
+            from: 'users',
+            localField: 'address',
+            foreignField: 'address',
+            as: 'user',
+            pipeline: [
+              {
+                $project: {
+                  _id: 0,
+                  username: 1,
+                },
+              },
+            ],
+          },
+        },
+        { $unwind: '$user' },
+      ]),
+      pageNumber,
+      pageSize,
+    );
+  }
+
+  getUnCheckTicketsByRound(
+    pool_type: PoolType,
+    round_id: number,
+  ): Promise<Array<TicketDocument>> {
+    return this.ticketModel.aggregate([
+      { $match: { is_checked: false, pool_type, round_id } },
+      { $limit: this.configService.MAX_TICKET },
+    ]);
+  }
+
+  getRewardAmount(
+    winningCountUser: number,
+    winningCounts: number[],
+    poolBalance: number,
+  ) {
+    let reward = 0;
+    if (winningCountUser === 3) {
+      reward = (poolBalance * 15) / 100 / winningCounts[2]; // 15% of pool
+    } else if (winningCountUser === 4) {
+      reward = (poolBalance * 35) / 100 / winningCounts[3]; // 35% of pool
+    } else if (winningCountUser === 5) {
+      reward = (poolBalance * 50) / 100 / winningCounts[4]; // 50% of pool
+    }
+    return reward;
+  }
+
+  async getRewardSummaryByAddress(address: string) {
+    try {
+      const [result] = await this.ticketModel.aggregate([
+        {
+          $match: { address },
+        },
+        {
+          $group: {
+            _id: null,
+            total_reward: { $sum: '$reward_amount' },
+            total_reward_claimed: {
+              $sum: {
+                $cond: [{ $eq: ['$is_claimed', true] }, '$reward_amount', 0],
+              },
+            },
+          },
+        },
+        {
+          $project: {
+            _id: 0,
+            total_reward: 1,
+            total_reward_claimed: 1,
+          },
+        },
+      ]);
+
+      return result || { total_reward: 0, total_reward_claimed: 0 };
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   async getCreatedTickets(
@@ -149,16 +287,6 @@ export class TicketService {
     }
   }
 
-  getUnCheckTicketsByRound(
-    pool_type: PoolType,
-    round_id: number,
-  ): Promise<Array<TicketDocument>> {
-    return this.ticketModel.aggregate([
-      { $match: { is_checked: false, pool_type, round_id } },
-      { $limit: this.configService.MAX_TICKET },
-    ]);
-  }
-
   async processRewardTickets() {
     try {
       const tickets = await this.getUnCalcRewardTickets();
@@ -192,22 +320,6 @@ export class TicketService {
       this.logService.logError(error, 'processRewardTickets');
       throw error;
     }
-  }
-
-  getRewardAmount(
-    winningCountUser: number,
-    winningCounts: number[],
-    poolBalance: number,
-  ) {
-    let reward = 0;
-    if (winningCountUser === 3) {
-      reward = (poolBalance * 15) / 100 / winningCounts[2]; // 15% of pool
-    } else if (winningCountUser === 4) {
-      reward = (poolBalance * 35) / 100 / winningCounts[3]; // 35% of pool
-    } else if (winningCountUser === 5) {
-      reward = (poolBalance * 50) / 100 / winningCounts[4]; // 50% of pool
-    }
-    return reward;
   }
 
   async syncWeb3Tickets() {
@@ -343,60 +455,32 @@ export class TicketService {
     );
   }
 
-  getRecentTickets(pageNumber: number, pageSize: number) {
-    return this.getPaginate(
-      this.ticketModel.aggregate([
-        {
-          $project: {
-            _id: 1,
-            buy_time: 1,
-            type: { $literal: 'ticket' },
-            address: 1,
-            extra: {
-              pool_type: '$pool_type',
-            },
-          },
-        },
-        {
-          $unionWith: {
-            coll: 'opened-packs',
-            pipeline: [
-              {
-                $project: {
-                  _id: 1,
-                  buy_time: 1,
-                  type: { $literal: 'ticket' },
-                  extra: {
-                    referral_type: 'referral_type',
-                  },
+  async syncTicketsAfterRoundFinish() {
+    try {
+      const tickets = await this.getUnsettledTickets();
+      if (!tickets.length) return;
+
+      const session = await this.connection.startSession();
+      await session.withTransaction(async () => {
+        await this.bulkUpdateTickets(
+          tickets.map((ticket) => {
+            return {
+              updateOne: {
+                filter: {
+                  _id: ticket._id,
+                },
+                update: {
+                  is_checked: true,
                 },
               },
-            ],
-          },
-        },
-        {
-          $sort: { buy_time: -1 },
-        },
-        {
-          $lookup: {
-            from: 'users',
-            localField: 'address',
-            foreignField: 'address',
-            as: 'user',
-            pipeline: [
-              {
-                $project: {
-                  _id: 0,
-                  username: 1,
-                },
-              },
-            ],
-          },
-        },
-        { $unwind: '$user' },
-      ]),
-      pageNumber,
-      pageSize,
-    );
+            };
+          }),
+          session,
+        );
+      });
+    } catch (error) {
+      this.logService.logError(error, 'syncTicketsAfterRoundFinish');
+      throw error;
+    }
   }
 }

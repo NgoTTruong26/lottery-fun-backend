@@ -5,6 +5,7 @@ import { abi as LotteryFunContractABI } from 'src/common/contracts/LotteryFunCon
 import { ContractService } from '../contract/contract.service';
 import { EVENTS_CONTRACT } from 'src/common/enums/events.enum';
 import { OpenedPackService } from '../opened-pack/opened-pack.service';
+import { TicketService } from '../ticket/ticket.service';
 
 @Injectable()
 export class SyncEventService {
@@ -15,6 +16,7 @@ export class SyncEventService {
   constructor(
     private readonly configService: ConfigService,
     private readonly openedPackService: OpenedPackService,
+    private readonly ticketService: TicketService,
 
     private readonly contractService: ContractService,
   ) {
@@ -74,11 +76,13 @@ export class SyncEventService {
 
   private eventHandlers = {
     [EVENTS_CONTRACT.PACK_OPENED]: this.upsertOpenedPack.bind(this),
+    [EVENTS_CONTRACT.REWARD_CLAIMED]: this.handleClaimRewardEvent.bind(this),
   };
 
   private async processEvents(events: any[]) {
     const bulkOperations = {
       openedPacksBuffer: [],
+      claimRewardBuffer: [],
     };
     const sortedEvents = events.sort(
       (a, b) => Number(a.blockNumber) - Number(b.blockNumber),
@@ -111,6 +115,12 @@ export class SyncEventService {
     if (bulkOperations.openedPacksBuffer.length) {
       await this.openedPackService.bulkUpdateOpenedPacks(
         bulkOperations.openedPacksBuffer,
+      );
+    }
+
+    if (bulkOperations.claimRewardBuffer.length) {
+      await this.ticketService.bulkUpdateTickets(
+        bulkOperations.claimRewardBuffer,
       );
     }
   }
@@ -153,6 +163,29 @@ export class SyncEventService {
             opened_monthly: Number(openedMonthly),
             nfts: Number(nfts),
             block_timestamp: Number(block_timestamp),
+          },
+        },
+        upsert: true,
+      },
+    });
+
+    return {
+      ...baseHistory,
+    };
+  }
+
+  private async handleClaimRewardEvent(event, baseHistory, bulkOperations) {
+    const { ticketId, reward, matched } = event.returnValues;
+
+    bulkOperations.claimRewardBuffer.push({
+      updateOne: {
+        filter: {
+          ticket_id: ticketId,
+        },
+        update: {
+          $set: {
+            rewarded_amount: Number(reward),
+            is_claimed: true,
           },
         },
         upsert: true,

@@ -1,8 +1,8 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { Public } from 'src/common/decorators/set-metadata.decorator';
 import { RoundService } from './round.service';
+import { RequestPoolTypeDto } from './dto/request-pool-type.dto';
 import { RoundListDto } from './dto/round-list.dto';
-import { CurrentRoundDto } from './dto/current-round.dto';
 
 @Public()
 @Controller('round')
@@ -23,8 +23,13 @@ export class RoundController {
     return this.roundService.upcoming();
   }
 
+  @Get('latest')
+  latest(@Query() requestPoolTypeDto: RequestPoolTypeDto) {
+    return this.roundService.latest(requestPoolTypeDto.pool_type);
+  }
+
   @Get('current')
-  currentRound(@Query() currentRoundDto: CurrentRoundDto) {
-    return this.roundService.currentRound(currentRoundDto.pool_type);
+  currentRound(@Query() requestPoolTypeDto: RequestPoolTypeDto) {
+    return this.roundService.currentRound(requestPoolTypeDto.pool_type);
   }
 }

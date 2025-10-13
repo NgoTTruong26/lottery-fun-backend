@@ -92,4 +92,9 @@ export class UserController {
       claimReferralDto.referral_type,
     );
   }
+
+  @Get('reward-summary')
+  rewardSummary(@User() user: UserDocument) {
+    return this.ticketService.getRewardSummaryByAddress(user.address);
+  }
 }

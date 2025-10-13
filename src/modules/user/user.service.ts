@@ -152,7 +152,7 @@ export class UserService {
     ];
 
     const [result] = await this.userPointModel.aggregate(pipeline);
-    return result;
+    return result || { total_referral: 0 };
   }
 
   private referralAggregate(matchStage: any) {

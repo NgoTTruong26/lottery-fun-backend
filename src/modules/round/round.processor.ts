@@ -7,7 +7,7 @@ import {
 } from 'src/common/constants/jobs/round';
 import { RoundService } from './round.service';
 import { Job } from 'bullmq';
-import { FINISH_ROUND_JOB } from 'src/common/constants/jobs/job';
+import { FINISH_ROUND_JOB } from 'src/common/constants/jobs/round';
 
 @Processor(ROUND_PROCESSOR, { concurrency: 1 })
 export class RoundProcessor extends WorkerHost {
