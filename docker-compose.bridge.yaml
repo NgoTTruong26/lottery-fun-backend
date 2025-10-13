@@ -19,7 +19,7 @@ services:
       start_period: 15s
       retries: 30
     volumes:
-      - mongo_lottery_fun:/data/db
+      - /home/ec2-user/mongo_lottery_fun:/data/db
     networks:
       - lottery-fun
   redis:
@@ -28,7 +28,7 @@ services:
     ports:
       - '${REDIS_PORT:-6379}:6379'
     volumes:
-      - redis_lottery_fun:/data
+      - /home/ec2-user/redis_lottery_fun:/data
     networks:
       - lottery-fun
 
@@ -42,10 +42,6 @@ services:
       - '${REDIS_COMMANDER_PORT:-8082}:8081'
     networks:
       - lottery-fun
-
-volumes:
-  mongo_lottery_fun:
-  redis_lottery_fun:
 
 networks:
   lottery-fun:
