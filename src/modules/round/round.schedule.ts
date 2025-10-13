@@ -2,9 +2,9 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { Queue } from 'bullmq';
-import { FINISH_ROUND_JOB } from 'src/common/constants/jobs/job';
 import {
   DAILY_RANDOM_JOB,
+  FINISH_ROUND_JOB,
   MONTHLY_RANDOM_JOB,
   ROUND_PROCESSOR,
   WEEKLY_RANDOM_JOB,
