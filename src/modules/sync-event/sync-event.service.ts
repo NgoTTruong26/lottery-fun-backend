@@ -156,7 +156,7 @@ export class SyncEventService {
         update: {
           $set: {
             address: user,
-            commount_count: Number(commonCount),
+            common_count: Number(commonCount),
             rare_count: Number(rareCount),
             opened_daily: Number(openedDaily),
             opened_weekly: Number(openedWeekly),

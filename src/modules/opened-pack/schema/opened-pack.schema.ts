@@ -11,7 +11,7 @@ export class OpenedPack {
   address: string;
 
   @Prop({ default: 0, type: Number })
-  commount_count: number;
+  common_count: number;
 
   @Prop({ default: 0, type: Number })
   rare_count: number;
