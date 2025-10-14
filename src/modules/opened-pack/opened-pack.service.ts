@@ -37,10 +37,10 @@ export class OpenedPackService {
               $match: { commount_count: { $gt: 0 } },
             },
             {
-              $group: { _id: '$address' },
-            },
-            {
-              $count: 'total_buyer_common',
+              $group: {
+                _id: null,
+                total_commount_count: { $sum: '$commount_count' },
+              },
             },
           ],
           rare: [
@@ -48,26 +48,26 @@ export class OpenedPackService {
               $match: { rare_count: { $gt: 0 } },
             },
             {
-              $group: { _id: '$address' },
-            },
-            {
-              $count: 'total_buyer_rare',
+              $group: {
+                _id: null,
+                total_rare_count: { $sum: '$rare_count' },
+              },
             },
           ],
         },
       },
       {
         $project: {
-          total_buyer_common: {
-            $ifNull: [{ $arrayElemAt: ['$common.total_buyer_common', 0] }, 0],
+          total_commount_count: {
+            $ifNull: [{ $arrayElemAt: ['$common.total_commount_count', 0] }, 0],
           },
-          total_buyer_rare: {
-            $ifNull: [{ $arrayElemAt: ['$rare.total_buyer_rare', 0] }, 0],
+          total_rare_count: {
+            $ifNull: [{ $arrayElemAt: ['$rare.total_rare_count', 0] }, 0],
           },
         },
       },
     ]);
 
-    return result || { total_buyer_common: 0, total_buyer_rare: 0 };
+    return result || { total_commount_count: 0, total_rare_count: 0 };
   }
 }

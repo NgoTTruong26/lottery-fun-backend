@@ -180,7 +180,7 @@ export class SyncEventService {
     bulkOperations.claimRewardBuffer.push({
       updateOne: {
         filter: {
-          ticket_id: ticketId,
+          ticket_id: Number(ticketId),
         },
         update: {
           $set: {
