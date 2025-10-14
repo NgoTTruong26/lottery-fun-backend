@@ -22,7 +22,7 @@ export class Round {
   @Prop({ default: null, type: [Number] })
   winning_counts: number[];
 
-  @Prop({ required: true, enum: PoolType })
+  @Prop({ required: true, enum: PoolType, index: true })
   pool_type: PoolType;
 
   @Prop({ default: null, type: String })

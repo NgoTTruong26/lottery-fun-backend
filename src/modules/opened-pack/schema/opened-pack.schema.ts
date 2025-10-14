@@ -7,7 +7,7 @@ export const OPENED_PACK_MODEL = 'opened-packs';
 
 @Schema(Options)
 export class OpenedPack {
-  @Prop({ required: true, type: String })
+  @Prop({ required: true, type: String, index: true })
   address: string;
 
   @Prop({ default: 0, type: Number })

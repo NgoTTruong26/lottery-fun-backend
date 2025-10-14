@@ -27,7 +27,11 @@ export class ContractService {
       {
         contract_address: this.configService.CONTRACT_ADDRESS,
       },
-      {},
+      {
+        $setOnInsert: {
+          block_synced: this.configService.CONTRACT_BLOCK_SYNCED,
+        },
+      },
       { upsert: true, returnDocument: 'after' },
     );
   }

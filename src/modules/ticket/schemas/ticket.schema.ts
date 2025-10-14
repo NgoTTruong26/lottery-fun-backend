@@ -15,7 +15,7 @@ export class Ticket {
   @Prop({ default: null, type: Number })
   round_id: number;
 
-  @Prop({ default: null, type: Number })
+  @Prop({ default: null, type: Number, index: true })
   pool_type: number;
 
   @Prop({ default: 0, type: Number })

@@ -24,6 +24,7 @@ export class ConfigService {
   public MAX_USER_CLAIM_REFERRAL: number;
   public OPERATOR_LOTTERY_PRIVATE_KEY: string;
   public OPERATOR_RANDOM_PRIVATE_KEY: string;
+  public CONTRACT_BLOCK_SYNCED: number;
 
   public MAX_OPENED_PACK_SIGNATURE: number;
 
@@ -65,5 +66,7 @@ export class ConfigService {
     );
     this.MAX_USER_CLAIM_REFERRAL = 100;
     this.MAX_OPENED_PACK_SIGNATURE = 100;
+    this.CONTRACT_BLOCK_SYNCED =
+      this.configService.get<number>('CONTRACT_BLOCK_SYNCED') || 1;
   }
 }
