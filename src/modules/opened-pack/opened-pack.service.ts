@@ -27,4 +27,47 @@ export class OpenedPackService {
   bulkUpdateOpenedPacks(bulkUpdate: any[], session?: ClientSession) {
     return this.openedPackModel.bulkWrite(bulkUpdate, { session });
   }
+
+  async info() {
+    const [result] = await this.openedPackModel.aggregate([
+      {
+        $facet: {
+          common: [
+            {
+              $match: { commount_count: { $gt: 0 } },
+            },
+            {
+              $group: { _id: '$address' },
+            },
+            {
+              $count: 'total_buyer_common',
+            },
+          ],
+          rare: [
+            {
+              $match: { rare_count: { $gt: 0 } },
+            },
+            {
+              $group: { _id: '$address' },
+            },
+            {
+              $count: 'total_buyer_rare',
+            },
+          ],
+        },
+      },
+      {
+        $project: {
+          total_buyer_common: {
+            $ifNull: [{ $arrayElemAt: ['$common.total_buyer_common', 0] }, 0],
+          },
+          total_buyer_rare: {
+            $ifNull: [{ $arrayElemAt: ['$rare.total_buyer_rare', 0] }, 0],
+          },
+        },
+      },
+    ]);
+
+    return result || { total_buyer_common: 0, total_buyer_rare: 0 };
+  }
 }

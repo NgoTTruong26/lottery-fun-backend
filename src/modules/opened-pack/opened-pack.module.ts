@@ -9,6 +9,7 @@ import {
   OpenedPackSchema,
 } from './schema/opened-pack.schema';
 import { ConfigModule } from '../config/config.module';
+import { OpenedPackController } from './opened-pack.controller';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { ConfigModule } from '../config/config.module';
     ConfigModule,
     LogModule,
   ],
+  controllers: [OpenedPackController],
   providers: [OpenedPackService],
   exports: [OpenedPackService],
 })
