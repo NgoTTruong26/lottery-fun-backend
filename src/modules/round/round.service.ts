@@ -323,7 +323,7 @@ export class RoundService {
   }
 
   async upcoming() {
-    const result = await this.roundInfoModel.aggregate([
+    const [result] = await this.roundInfoModel.aggregate([
       {
         $sort: {
           round_finish_at: 1,
