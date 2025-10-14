@@ -312,34 +312,6 @@ export class UserService {
     userId: Types.ObjectId,
     updateProfileDto: UpdateProfileDto,
   ) {
-    const [user, referrer] = await Promise.all([
-      this.getUserWithReferredBy({ _id: userId }),
-      this.findOne({ referral_code: updateProfileDto.referred_by }),
-    ]);
-
-    if (!user) {
-      throw Error('User not found');
-    }
-
-    if (updateProfileDto.referred_by?.length) {
-      if (
-        user?.referred_by_code?.length &&
-        user?.referred_by_code !== updateProfileDto.referred_by
-      ) {
-        throw new BadRequestException('Cannot update referrer');
-      }
-
-      if (!referrer) {
-        throw new BadRequestException('Referral code not found');
-      }
-
-      if (user._id.toString() === referrer._id.toString()) {
-        throw new BadRequestException(
-          'Cannot apply the referral code using your code',
-        );
-      }
-    }
-
     const updateData: any = {};
     if (updateProfileDto.username) {
       const existUsername = await this.findOne({
@@ -352,26 +324,8 @@ export class UserService {
       updateData.username = updateProfileDto.username;
     }
 
-    const session = await this.connection.startSession();
-    return session.withTransaction(async () => {
-      if (!user?.referred_by_code?.length && referrer) {
-        await this.userPointModel.updateOne(
-          { user_id: referrer._id, address: referrer.address },
-          { $inc: { num_referrals: 1 } },
-          { session, upsert: true },
-        );
-        this.createUserReferrals(
-          referrer._id,
-          user._id,
-          referrer.address,
-          user.address,
-          session,
-        );
-      }
-      return this.userModel.findOneAndUpdate({ _id: userId }, updateData, {
-        session,
-        returnDocument: 'after',
-      });
+    return this.userModel.findOneAndUpdate({ _id: userId }, updateData, {
+      returnDocument: 'after',
     });
   }
 

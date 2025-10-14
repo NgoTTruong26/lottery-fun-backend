@@ -42,7 +42,7 @@ export class TicketService {
           as: 'round',
         },
       },
-      { $match: { 'round.finish_time': 0 } },
+      { $match: { 'round.finish_time': { $gt: 0 } } },
       { $unwind: '$round' },
       {
         $match: {
@@ -56,7 +56,7 @@ export class TicketService {
 
   getUnsettledTickets() {
     return this.ticketModel.aggregate([
-      { $match: { is_checked: false } },
+      { $match: { is_checked: false, is_calc_reward: false } },
       {
         $lookup: {
           from: 'rounds',
@@ -464,13 +464,31 @@ export class TicketService {
       await session.withTransaction(async () => {
         await this.bulkUpdateTickets(
           tickets.map((ticket) => {
+            let winning_count = 0;
+            const picked_numbers = ticket.picked_numbers;
+            const winning_numbers = ticket.round.winning_numbers;
+            for (let i = 0; i < winning_numbers.length; i++) {
+              if (picked_numbers[i] === winning_numbers[i]) {
+                winning_count++;
+              } else {
+                break;
+              }
+            }
+            const reward = this.getRewardAmount(
+              winning_count,
+              ticket.round.winning_counts,
+              ticket.round.pool_balance,
+            );
             return {
               updateOne: {
                 filter: {
                   _id: ticket._id,
                 },
                 update: {
+                  winning_count,
                   is_checked: true,
+                  is_calc_reward: true,
+                  reward_amount: reward,
                 },
               },
             };

@@ -53,7 +53,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_10_SECONDS)
   async syncTicketsAfterRoundFinish() {
     await this.jobQueue.add(
       SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,

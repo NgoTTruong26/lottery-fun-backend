@@ -5,8 +5,4 @@ export class UpdateProfileDto {
   @ApiProperty({ required: false })
   @IsOptional()
   username: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  referred_by: string;
 }
