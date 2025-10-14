@@ -34,12 +34,12 @@ export class OpenedPackService {
         $facet: {
           common: [
             {
-              $match: { commount_count: { $gt: 0 } },
+              $match: { common_count: { $gt: 0 } },
             },
             {
               $group: {
                 _id: null,
-                total_commount_count: { $sum: '$commount_count' },
+                total_common_count: { $sum: '$common_count' },
               },
             },
           ],
@@ -58,8 +58,8 @@ export class OpenedPackService {
       },
       {
         $project: {
-          total_commount_count: {
-            $ifNull: [{ $arrayElemAt: ['$common.total_commount_count', 0] }, 0],
+          total_common_count: {
+            $ifNull: [{ $arrayElemAt: ['$common.total_common_count', 0] }, 0],
           },
           total_rare_count: {
             $ifNull: [{ $arrayElemAt: ['$rare.total_rare_count', 0] }, 0],
@@ -68,6 +68,6 @@ export class OpenedPackService {
       },
     ]);
 
-    return result || { total_commount_count: 0, total_rare_count: 0 };
+    return result || { total_common_count: 0, total_rare_count: 0 };
   }
 }
