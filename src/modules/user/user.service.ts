@@ -293,8 +293,51 @@ export class UserService {
     }
   }
 
-  getMe(userId: Types.ObjectId) {
-    return this.userModel.aggregate([{ $match: { _id: userId } }]);
+  async getMe(userId: Types.ObjectId) {
+    const [user] = await this.userModel.aggregate([
+      {
+        $match: {
+          _id: userId,
+        },
+      },
+      {
+        $lookup: {
+          from: USER_REFERRALS_MODEL,
+          localField: '_id',
+          foreignField: 'referred_user_id',
+          as: 'user_referrals',
+        },
+      },
+      {
+        $addFields: { referrer_id: { $first: '$user_referrals.referrer_id' } },
+      },
+      {
+        $lookup: {
+          from: USERS_MODEL,
+          localField: 'referrer_id',
+          foreignField: '_id',
+          as: 'referrers',
+        },
+      },
+      {
+        $addFields: {
+          referred_by: { $first: '$user_referrals.referrer_id' },
+          referred_by_code: { $first: '$referrers.referral_code' },
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          referred_by: 1,
+          referred_by_code: 1,
+          address: 1,
+          referral_code: 1,
+          username: 1,
+        },
+      },
+    ]);
+
+    return user;
   }
 
   findByAddress(address: string) {
