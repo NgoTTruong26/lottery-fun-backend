@@ -143,68 +143,60 @@ export class RoundService {
 
       if (!unCheckTickets.length) return;
 
-      await Promise.allSettled(
-        unCheckTickets.map((ticket) =>
-          this.processMatchTicketWinningCounts(
-            ticket.ticket_id,
-            pool_type,
-            round_id,
-          ),
-        ),
-      );
-    } catch (error) {
-      await this.logService.logError(error, 'calcRoundResultByRound');
-      throw error;
-    }
-  }
-
-  async processMatchTicketWinningCounts(
-    ticket_id: number,
-    pool_type: PoolType,
-    round_id: number,
-  ) {
-    try {
-      const ticket = await this.ticketService.findOne({ ticket_id });
       const round = await this.findOne({ round_id, pool_type });
-
-      if (!ticket || !round) return;
-
-      let winning_count = 0;
-      const picked_numbers = ticket.picked_numbers;
-      const winning_numbers = round.winning_numbers;
-
-      for (let i = 0; i < winning_numbers.length; i++) {
-        if (picked_numbers[i] === winning_numbers[i]) {
-          winning_count++;
-        } else {
-          break;
-        }
-      }
+      if (!round) return;
 
       const session = await this.connection.startSession();
       await session.withTransaction(async () => {
-        if (winning_count > 0) {
-          await this.findOneAndUpdate(
-            { _id: round._id },
-            { $inc: { [`winning_counts.${winning_count - 1}`]: 1 } },
+        const winningCounts = [0, 0, 0, 0, 0];
+        let totalTickets = 0;
+
+        for (const ticket of unCheckTickets) {
+          let winning_count = 0;
+          const picked_numbers = ticket.picked_numbers;
+          const winning_numbers = round.winning_numbers;
+
+          for (let i = 0; i < winning_numbers.length; i++) {
+            if (picked_numbers[i] === winning_numbers[i]) {
+              winning_count++;
+            } else {
+              break;
+            }
+          }
+
+          if (winning_count > 0) {
+            winningCounts[winning_count - 1]++;
+          }
+
+          totalTickets++;
+
+          await this.ticketService.findOneAndUpdate(
+            { _id: ticket._id },
+            { is_checked: true, winning_count },
             session,
           );
         }
 
-        await this.ticketService.findOneAndUpdate(
-          { _id: ticket._id },
-          { is_checked: true, winning_count },
-          session,
-        );
+        const incOps: Record<string, number> = {};
+        for (let i = 0; i < 5; i++) {
+          if (winningCounts[i] > 0) {
+            incOps[`winning_counts.${i}`] = winningCounts[i];
+          }
+        }
 
         await this.findOneAndUpdate(
           { _id: round._id },
-          { $inc: { tickets_count: 1 } },
+          {
+            $inc: {
+              tickets_count: totalTickets,
+              ...incOps,
+            },
+          },
           session,
         );
       });
     } catch (error) {
-      await this.logService.logError(error, 'processMatchTicketWinningCounts');
+      await this.logService.logError(error, 'calcRoundResultByRound');
       throw error;
     }
   }
