@@ -47,18 +47,6 @@ export class RoundService {
     });
   }
 
-  findOneAndUpdateWinningCounts(
-    query: { [key: string]: any },
-    update: { [key: string]: any },
-    session?: ClientSession,
-  ) {
-    return this.roundModel.findOneAndUpdate(query, update, {
-      session,
-      upsert: true,
-      returnDocument: 'after',
-    });
-  }
-
   getProcessingRoundResults(): Promise<Array<RoundDocument>> {
     return this.roundModel.aggregate([
       {
@@ -195,7 +183,7 @@ export class RoundService {
       const session = await this.connection.startSession();
       await session.withTransaction(async () => {
         if (winning_count > 0) {
-          await this.findOneAndUpdateWinningCounts(
+          await this.findOneAndUpdate(
             { _id: round._id },
             { $inc: { [`winning_counts.${winning_count - 1}`]: 1 } },
             session,

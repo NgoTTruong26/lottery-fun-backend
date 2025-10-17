@@ -16,10 +16,10 @@ export class Round {
   @Prop({ default: null, type: Number })
   pool_balance: number;
 
-  @Prop({ default: null, type: [Number] })
+  @Prop({ default: [0, 0, 0, 0, 0], type: [Number] })
   winning_numbers: number[];
 
-  @Prop({ default: null, type: [Number] })
+  @Prop({ default: [0, 0, 0, 0, 0], type: [Number] })
   winning_counts: number[];
 
   @Prop({ required: true, enum: PoolType, index: true })

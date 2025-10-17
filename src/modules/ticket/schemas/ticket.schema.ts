@@ -27,7 +27,7 @@ export class Ticket {
   @Prop({ default: 0, type: Number })
   winning_count: number;
 
-  @Prop({ default: null, type: [Number] })
+  @Prop({ default: [0, 0, 0, 0, 0], type: [Number] })
   picked_numbers: number[];
 
   @Prop({ default: false, type: Boolean })

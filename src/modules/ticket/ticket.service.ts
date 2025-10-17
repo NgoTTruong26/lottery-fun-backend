@@ -19,6 +19,7 @@ export class TicketService {
     private readonly ticketModel: PaginateModel<TicketDocument>,
     @InjectModel(TICKET_INFO_MODEL)
     private readonly ticketInfoModel: PaginateModel<TicketInfoDocument>,
+
     private readonly configService: ConfigService,
     private readonly logService: LogService,
     private readonly web3Service: Web3Service,
@@ -474,11 +475,15 @@ export class TicketService {
                 break;
               }
             }
-            const reward = this.getRewardAmount(
-              winning_count,
-              ticket.round.winning_counts,
-              ticket.round.pool_balance,
-            );
+            const reward =
+              winning_count > 2
+                ? this.getRewardAmount(
+                    winning_count,
+                    ticket.round.winning_counts,
+                    ticket.round.pool_balance,
+                  )
+                : 0;
+
             return {
               updateOne: {
                 filter: {
