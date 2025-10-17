@@ -328,7 +328,7 @@ export class RoundService {
           foreignField: 'pool_type',
           as: 'round',
           pipeline: [
-            { $sort: { finish_time: -1 } },
+            { $sort: { createdAt: -1 } },
             { $limit: 1 },
             {
               $project: {
