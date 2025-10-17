@@ -180,13 +180,13 @@ export class RoundService {
           break;
         }
       }
+
+      await this.logService.logError(
+        `process-match-ticket-winning-counts`,
+        `process-match-ticket-winning-counts ticket_id: ${ticket_id} - pool_type: ${pool_type} - round_id: ${round_id} - winning_count: ${winning_count}`,
+      );
       const session = await this.connection.startSession();
       await session.withTransaction(async () => {
-        await this.logService.logError(
-          `ticket_id: ${ticket_id} - pool_type: ${pool_type} - round_id: ${round_id} - winning_count: ${winning_count}`,
-          'processMatchTicketWinningCounts',
-        );
-
         if (winning_count > 0) {
           await this.findOneAndUpdate(
             { _id: round._id },
