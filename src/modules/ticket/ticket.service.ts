@@ -243,13 +243,13 @@ export class TicketService {
       }
 
       if (start_date || end_date) {
-        matchQuery.finish_time = {};
+        matchQuery.buy_time = {};
         if (start_date)
-          matchQuery.finish_time.$gte = Math.floor(
+          matchQuery.buy_time.$gte = Math.floor(
             new Date(start_date).getTime() / 1000,
           );
         if (end_date)
-          matchQuery.finish_time.$lte = Math.floor(
+          matchQuery.buy_time.$lte = Math.floor(
             new Date(end_date).getTime() / 1000,
           );
       }
