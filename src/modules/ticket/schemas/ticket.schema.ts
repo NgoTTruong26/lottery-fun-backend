@@ -22,6 +22,15 @@ export class Ticket {
   reward_amount: number;
 
   @Prop({ default: 0, type: Number })
+  reward_ticket: number;
+
+  @Prop({ default: 0, type: Number })
+  reward_common_pack: number;
+
+  @Prop({ default: 0, type: Number })
+  reward_rare_pack: number;
+
+  @Prop({ default: 0, type: Number })
   rewarded_amount: number;
 
   @Prop({ default: 0, type: Number })

@@ -170,13 +170,22 @@ export class TicketService {
     ]);
   }
 
-  getRewardAmount(
+  getRewardTicket(
+    pool_type: PoolType,
     winningCountUser: number,
     winningCounts: number[],
     poolBalance: number,
   ) {
     let reward = 0;
-    if (winningCountUser === 3) {
+    if (winningCountUser === 1) {
+      reward = 1;
+    } else if (winningCountUser === 2) {
+      if (pool_type === PoolType.WEEK) {
+        reward = 2;
+      } else {
+        reward = 1;
+      }
+    } else if (winningCountUser === 3) {
       reward = (poolBalance * 15) / 100 / winningCounts[2]; // 15% of pool
     } else if (winningCountUser === 4) {
       reward = (poolBalance * 35) / 100 / winningCounts[3]; // 35% of pool
@@ -297,20 +306,34 @@ export class TicketService {
       await session.withTransaction(async () => {
         await this.bulkUpdateTickets(
           tickets.map((ticket) => {
-            const reward = this.getRewardAmount(
+            let updateQuery: any = {
+              is_calc_reward: true,
+            };
+            const reward = this.getRewardTicket(
+              ticket.pool_type,
               ticket.winning_count,
               ticket.round.winning_counts,
               ticket.round.pool_balance,
             );
+
+            if (ticket.winning_count === 1) {
+              updateQuery.reward_ticket = reward;
+            } else if (ticket.winning_count === 2) {
+              if (ticket.pool_type === PoolType.MONTH) {
+                updateQuery.reward_rare_pack = reward;
+              } else {
+                updateQuery.reward_common_pack = reward;
+              }
+            } else {
+              updateQuery.reward_amount = reward;
+            }
+
             return {
               updateOne: {
                 filter: {
                   _id: ticket._id,
                 },
-                update: {
-                  is_calc_reward: true,
-                  reward_amount: reward,
-                },
+                update: updateQuery,
               },
             };
           }),
@@ -400,11 +423,14 @@ export class TicketService {
           $group: {
             _id: '$address',
             total_reward: { $sum: '$reward_amount' },
+            total_ticket: { $sum: '$reward_ticket' },
+            total_common_pack: { $sum: '$reward_common_pack' },
+            total_rare_pack: { $sum: '$reward_rare_pack' },
             total_wins: { $sum: 1 },
           },
         },
         {
-          $sort: { total_reward: -1 },
+          $sort: { total_reward: -1, total_wins: -1 },
         },
         {
           $lookup: {
@@ -429,6 +455,9 @@ export class TicketService {
             address: '$_id',
             total_reward: 1,
             total_wins: 1,
+            total_ticket: 1,
+            total_common_pack: 1,
+            total_rare_pack: 1,
             username: '$user.username',
           },
         },
@@ -475,26 +504,36 @@ export class TicketService {
                 break;
               }
             }
-            const reward =
-              winning_count > 2
-                ? this.getRewardAmount(
-                    winning_count,
-                    ticket.round.winning_counts,
-                    ticket.round.pool_balance,
-                  )
-                : 0;
+
+            let updateQuery: any = {
+              winning_count,
+              is_checked: true,
+              is_calc_reward: true,
+            };
+            const reward = this.getRewardTicket(
+              ticket.pool_type,
+              winning_count,
+              ticket.round.winning_counts,
+              ticket.round.pool_balance,
+            );
+            if (winning_count === 1) {
+              updateQuery.reward_ticket = reward;
+            } else if (winning_count === 2) {
+              if (ticket.pool_type === PoolType.MONTH) {
+                updateQuery.reward_rare_pack = reward;
+              } else {
+                updateQuery.reward_common_pack = reward;
+              }
+            } else {
+              updateQuery.reward_amount = reward;
+            }
 
             return {
               updateOne: {
                 filter: {
                   _id: ticket._id,
                 },
-                update: {
-                  winning_count,
-                  is_checked: true,
-                  is_calc_reward: true,
-                  reward_amount: reward,
-                },
+                update: updateQuery,
               },
             };
           }),
