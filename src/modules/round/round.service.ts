@@ -163,7 +163,6 @@ export class RoundService {
               break;
             }
           }
-
           if (winning_count > 0) {
             winningCounts[winning_count - 1]++;
           }
@@ -177,13 +176,16 @@ export class RoundService {
           );
         }
 
+        await this.logService.logError(
+          `round id: ${round_id}, pool type: ${pool_type} winningCounts: ${winningCounts.toString()}`,
+          'calcRoundResultByRound',
+        );
         const incOps: Record<string, number> = {};
         for (let i = 0; i < 5; i++) {
           if (winningCounts[i] > 0) {
             incOps[`winning_counts.${i}`] = winningCounts[i];
           }
         }
-
         await this.findOneAndUpdate(
           { _id: round._id },
           {
@@ -363,7 +365,7 @@ export class RoundService {
       .lean();
   }
 
-  async excuteRandomNumberInRound(pool_type: PoolType) {
+  async executeRandomNumberInRound(pool_type: PoolType) {
     if (pool_type === undefined) return;
     try {
       const tx = await this.web3Service.requestNumber(pool_type);
