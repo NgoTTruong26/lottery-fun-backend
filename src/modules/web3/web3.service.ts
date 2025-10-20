@@ -119,7 +119,7 @@ export class Web3Service {
       const tickets: Array<any> = [];
       const { start, end } = params;
       if (start > end) return;
-      for (let ticketId = start; ticketId < end; ticketId++) {
+      for (let ticketId = start + 1; ticketId <= end; ticketId++) {
         const ticket = (await this.lotteryFunContract.methods
           .getTicket(ticketId)
           .call()) as IParsedTicket;
