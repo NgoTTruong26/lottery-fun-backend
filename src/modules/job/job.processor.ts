@@ -43,9 +43,9 @@ export class JobProcessor extends WorkerHost {
         break;
 
       // sync ticket on chain
-      case SYNC_TICKETS_AFTER_ROUND_FINISH_JOB:
-        await this.ticketService.syncTicketsAfterRoundFinish();
-        break;
+      // case SYNC_TICKETS_AFTER_ROUND_FINISH_JOB:
+      //   await this.ticketService.syncTicketsAfterRoundFinish();
+      //   break;
 
       // sync round on chain
       case SYNC_WEB3_ROUND_DAILY_JOB:
