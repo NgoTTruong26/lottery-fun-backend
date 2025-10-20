@@ -20,7 +20,7 @@ export class RoundProcessor extends WorkerHost {
       case DAILY_RANDOM_JOB:
       case WEEKLY_RANDOM_JOB:
       case MONTHLY_RANDOM_JOB:
-        await this.roundService.excuteRandomNumberInRound(job.data.pType);
+        await this.roundService.executeRandomNumberInRound(job.data.pType);
         break;
 
       // execute finish round
