@@ -31,7 +31,7 @@ const JobPriority = {
   PROCESS_REFERRAL_ALL_BONUS_JOB: 2,
   SYNC_CONTRACT_EVENT_JOB: 3,
   CALC_REWARD_TICKET_JOB: 2,
-  SYNC_TICKETS_AFTER_ROUND_FINISH_JOB: 2,
+  SYNC_TICKETS_AFTER_ROUND_FINISH_JOB: 1,
 };
 
 @Injectable()
@@ -53,17 +53,17 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_10_SECONDS)
-  async syncTicketsAfterRoundFinish() {
-    await this.jobQueue.add(
-      SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
-      {},
-      {
-        jobId: SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
-        priority: JobPriority.SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
-      },
-    );
-  }
+  // @Cron(CronExpression.EVERY_10_SECONDS)
+  // async syncTicketsAfterRoundFinish() {
+  //   await this.jobQueue.add(
+  //     SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
+  //     {},
+  //     {
+  //       jobId: SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
+  //       priority: JobPriority.SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
+  //     },
+  //   );
+  // }
 
   @Cron(CronExpression.EVERY_30_SECONDS)
   async syncWeb3RoundResultDaily() {
