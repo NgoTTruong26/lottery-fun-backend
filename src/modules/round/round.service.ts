@@ -177,10 +177,6 @@ export class RoundService {
           );
         }
 
-        await this.logService.logError(
-          'calcRoundResultByRound',
-          `round id: ${round_id}, pool type: ${pool_type} winningCounts: ${winningCounts.toString()}`,
-        );
         const incOps: Record<string, number> = {};
         for (let i = 0; i < 5; i++) {
           if (winningCounts[i] > 0) {
@@ -254,14 +250,16 @@ export class RoundService {
                   pool_type: round.pool_type,
                 },
                 update: {
-                  round_id: round.round_id,
-                  random_used: round.random_used,
-                  pool_balance: round.pool_balance,
-                  winning_numbers: round.winning_numbers,
-                  winning_counts: round.winning_counts,
-                  pool_type: round.pool_type,
-                  finish_time: round.finish_time,
-                  tickets_total: round.tickets_total,
+                  $setOnInsert: {
+                    round_id: round.round_id,
+                    random_used: round.random_used,
+                    pool_balance: round.pool_balance,
+                    winning_numbers: round.winning_numbers,
+                    winning_counts: round.winning_counts,
+                    pool_type: round.pool_type,
+                    finish_time: round.finish_time,
+                    tickets_total: round.tickets_total,
+                  },
                 },
                 upsert: true,
               },

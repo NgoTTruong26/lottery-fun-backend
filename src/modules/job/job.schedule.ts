@@ -53,17 +53,17 @@ export class JobSchedule {
     );
   }
 
-  // @Cron(CronExpression.EVERY_10_SECONDS)
-  // async syncTicketsAfterRoundFinish() {
-  //   await this.jobQueue.add(
-  //     SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
-  //     {},
-  //     {
-  //       jobId: SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
-  //       priority: JobPriority.SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
-  //     },
-  //   );
-  // }
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  async syncTicketsAfterRoundFinish() {
+    await this.jobQueue.add(
+      SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
+      {},
+      {
+        jobId: SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
+        priority: JobPriority.SYNC_TICKETS_AFTER_ROUND_FINISH_JOB,
+      },
+    );
+  }
 
   @Cron(CronExpression.EVERY_30_SECONDS)
   async syncWeb3RoundResultDaily() {

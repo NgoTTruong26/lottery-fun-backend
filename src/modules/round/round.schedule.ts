@@ -29,7 +29,7 @@ export class RoundSchedule {
     this.finishRoundsJob();
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_10_MINUTES)
   async executeRandomDailyRoundsJob() {
     await this.roundQueue.add(
       DAILY_RANDOM_JOB,
