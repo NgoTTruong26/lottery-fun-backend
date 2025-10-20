@@ -44,6 +44,7 @@ export class RoundService {
   ) {
     return this.roundModel.findOneAndUpdate(query, updateData, {
       session,
+      new: true,
     });
   }
 
@@ -177,8 +178,8 @@ export class RoundService {
         }
 
         await this.logService.logError(
-          `round id: ${round_id}, pool type: ${pool_type} winningCounts: ${winningCounts.toString()}`,
           'calcRoundResultByRound',
+          `round id: ${round_id}, pool type: ${pool_type} winningCounts: ${winningCounts.toString()}`,
         );
         const incOps: Record<string, number> = {};
         for (let i = 0; i < 5; i++) {
