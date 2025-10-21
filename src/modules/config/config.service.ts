@@ -52,7 +52,7 @@ export class ConfigService {
       '',
     );
 
-    this.MAX_TICKET_SYNC = 100;
+    this.MAX_TICKET_SYNC = 1000;
     this.MAX_ROUND_SYNC = 100;
     this.MAX_TICKET = 100;
     this.MAX_ROUND = 50;

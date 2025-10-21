@@ -116,26 +116,31 @@ export class Web3Service {
 
   async getTicketsInRange(params: IGetTicket) {
     try {
-      const tickets: Array<any> = [];
       const { start, end } = params;
-      if (start > end) return;
-      for (let ticketId = start + 1; ticketId <= end; ticketId++) {
-        const ticket = (await this.lotteryFunContract.methods
-          .getTicket(ticketId)
-          .call()) as IParsedTicket;
+      if (start >= end) return [];
 
-        if (ticket.owner !== ZERO_ADDRESS) {
-          tickets.push({
-            ticket_id: ticketId,
-            address: ticket.owner,
-            round_id: Number(ticket.roundId),
-            picked_numbers: ticket.numbers.map((n) => Number(n)),
-            pool_type: Number(ticket.ptype),
-            is_claimed: ticket.claimed,
-            buy_time: Number(ticket.buyTime),
-          });
-        }
-      }
+      const ticketIds = Array.from(
+        { length: end - start },
+        (_, i) => start + i,
+      );
+
+      const data = (await this.lotteryFunContract.methods
+        .getUserTicketByIds(ticketIds)
+        .call()) as IParsedTicket[];
+
+      if (!data?.length) return [];
+
+      const tickets = data
+        .map((ticket, index) => ({
+          ticket_id: start + index,
+          address: ticket.owner,
+          round_id: Number(ticket.roundId),
+          picked_numbers: ticket.numbers.map(Number),
+          pool_type: Number(ticket.ptype),
+          is_claimed: ticket.claimed,
+          buy_time: Number(ticket.buyTime),
+        }))
+        .filter((t) => t.address !== ZERO_ADDRESS);
 
       return tickets;
     } catch (error) {

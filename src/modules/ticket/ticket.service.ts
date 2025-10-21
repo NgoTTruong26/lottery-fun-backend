@@ -389,7 +389,7 @@ export class TicketService {
                   address: ticket.address,
                 },
                 update: {
-                  ticket_id: ticket.id,
+                  ticket_id: ticket.ticket_id,
                   address: ticket.address,
                   round_id: ticket.round_id,
                   pool_type: ticket.pool_type,

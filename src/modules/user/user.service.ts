@@ -450,4 +450,27 @@ export class UserService {
       );
     });
   }
+
+  async insertUsers(listAddress: string[]) {
+    let bulkUsers: any = [];
+
+    listAddress.forEach((address) => {
+      bulkUsers.push({
+        updateOne: {
+          filter: {
+            address,
+          },
+          update: {
+            $set: {
+              address,
+              referral_code: address.slice(-5),
+              username: address.slice(-4),
+            },
+          },
+          upsert: true,
+        },
+      });
+    });
+    return this.userModel.bulkWrite(bulkUsers);
+  }
 }

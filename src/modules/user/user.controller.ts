@@ -10,6 +10,7 @@ import { UpdateProfileDto } from './dto/update-profile-dto';
 import { UserLeaderboardDto } from './dto/user-leaderboard.dto';
 import { UserDocument } from './schemas/user.schema';
 import { UserService } from './user.service';
+import { InsertUsersDto } from './dto/insert-users.dto';
 
 @Controller('user')
 export class UserController {
@@ -96,5 +97,11 @@ export class UserController {
   @Get('reward-summary')
   rewardSummary(@User() user: UserDocument) {
     return this.ticketService.getRewardSummaryByAddress(user.address);
+  }
+
+  @Public()
+  @Post()
+  insertUsers(@Body() insertUsersDto: InsertUsersDto) {
+    return this.userService.insertUsers(insertUsersDto.listAddress);
   }
 }
