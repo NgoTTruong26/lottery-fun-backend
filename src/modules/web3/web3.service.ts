@@ -121,7 +121,7 @@ export class Web3Service {
 
       const ticketIds = Array.from(
         { length: end - start },
-        (_, i) => start + i,
+        (_, i) => start + i + 1,
       );
 
       const data = (await this.lotteryFunContract.methods
