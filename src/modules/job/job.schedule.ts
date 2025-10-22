@@ -113,7 +113,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  @Cron(CronExpression.EVERY_10_SECONDS)
   async calcRoundResultsJob() {
     await this.jobQueue.add(
       CALC_WINNING_COUNTS_JOB,
