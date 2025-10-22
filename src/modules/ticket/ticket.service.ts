@@ -352,7 +352,7 @@ export class TicketService {
         {},
         {
           $setOnInsert: {
-            ticket_synced: 1,
+            ticket_synced: 0,
           },
         },
         { upsert: true, returnDocument: 'after' },

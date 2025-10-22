@@ -209,7 +209,7 @@ export class RoundService {
         },
         {
           $setOnInsert: {
-            round_synced: 1,
+            round_synced: 0,
           },
         },
         { upsert: true, returnDocument: 'after' },
