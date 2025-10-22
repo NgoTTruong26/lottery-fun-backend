@@ -179,7 +179,7 @@ export class RoundService {
 
         const incOps: Record<string, number> = {};
         for (let i = 0; i < 5; i++) {
-          if (winningCounts[i] > 0) {
+          if (winningCounts[i] > 0 && winningCounts[i] < 256) {
             incOps[`winning_counts.${i}`] = winningCounts[i];
           }
         }
