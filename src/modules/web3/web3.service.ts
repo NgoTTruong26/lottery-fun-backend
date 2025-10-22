@@ -18,6 +18,8 @@ import { IGetSignatureForAddress } from './interfaces/get-signature-for-address.
 @Injectable()
 export class Web3Service {
   private web3: Web3;
+  private web3Random: Web3;
+
   private lotteryFunContract: Contract<typeof LotteryFunContractABI>;
   private lotteryRandomContract: Contract<typeof LotteryRandomContractABI>;
 
@@ -29,6 +31,8 @@ export class Web3Service {
 
   constructor(private configService: ConfigService) {
     this.web3 = new Web3(this.configService.RPC_URL);
+
+    this.web3Random = new Web3(this.configService.RPC_RANDOM_URL);
 
     this.provider = new ethers.providers.JsonRpcProvider(
       this.configService.RPC_URL,
@@ -45,9 +49,12 @@ export class Web3Service {
     );
 
     this.web3.eth.accounts.wallet.add(this.operatorLotteryAccount.privateKey);
-    this.web3.eth.accounts.wallet.add(this.operatorRandomAccount.privateKey);
-
     this.web3.eth.defaultAccount = this.operatorLotteryAccount.address;
+
+    this.web3Random.eth.accounts.wallet.add(
+      this.operatorRandomAccount.privateKey,
+    );
+    this.web3Random.eth.defaultAccount = this.operatorRandomAccount.address;
 
     // Lottery fun contract
     this.lotteryFunContractAddress = this.configService.CONTRACT_ADDRESS;
@@ -59,19 +66,23 @@ export class Web3Service {
     // Lottery random contract
     this.lotteryRandomContractAddress =
       this.configService.CONTRACT_RANDOM_ADDRESS;
-    this.lotteryRandomContract = new this.web3.eth.Contract(
+    this.lotteryRandomContract = new this.web3Random.eth.Contract(
       LotteryRandomContractABI,
       this.lotteryRandomContractAddress,
     );
   }
 
-  async getGasPrice() {
-    const gasPrice = await this.web3.eth.getGasPrice();
+  async getGasPrice(isRandom?: boolean) {
+    const gasPrice = await (
+      isRandom ? this.web3Random : this.web3
+    ).eth.getGasPrice();
 
     return `0x${(gasPrice + 50_000_000_000n).toString(16)}`;
   }
-  async getNonce(address: string): Promise<string> {
-    const nonce = await this.web3.eth.getTransactionCount(address, 'pending');
+  async getNonce(address: string, isRandom?: boolean): Promise<string> {
+    const nonce = await (
+      isRandom ? this.web3Random : this.web3
+    ).eth.getTransactionCount(address, 'pending');
 
     return `0x${Number(nonce).toString(16)}`;
   }
@@ -236,8 +247,6 @@ export class Web3Service {
 
   async requestNumber(pType: PoolType) {
     try {
-      this.web3.eth.defaultAccount = this.operatorRandomAccount.address;
-
       const [gasPrice, nonce] = await Promise.all([
         this.getGasPrice(),
         this.getNonce(this.operatorRandomAccount.address),
@@ -255,8 +264,6 @@ export class Web3Service {
     } catch (error) {
       console.error('Error requestNumber:', error);
       throw error;
-    } finally {
-      this.web3.eth.defaultAccount = this.operatorLotteryAccount.address;
     }
   }
 

@@ -14,6 +14,8 @@ export class ConfigService {
 
   // WEB3
   public RPC_URL: string;
+  public RPC_RANDOM_URL: string;
+
   public CONTRACT_ADDRESS: string;
   public CONTRACT_RANDOM_ADDRESS: string;
 
@@ -41,6 +43,7 @@ export class ConfigService {
 
     // WEB3
     this.RPC_URL = this.configService.get<string>('RPC_URL', '');
+    this.RPC_RANDOM_URL = this.configService.get<string>('RPC_RANDOM_URL', '');
 
     this.CONTRACT_ADDRESS = this.configService.get<string>(
       'CONTRACT_ADDRESS',

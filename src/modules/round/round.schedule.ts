@@ -14,7 +14,7 @@ import { PoolType } from 'src/common/enums/pool-type.enum';
 const JobPriority = {
   DAILY_RANDOM_JOB: 1,
   WEEKLY_RANDOM_JOB: 1,
-  MONTHLY_RANDOM_JOB: 1,
+  MONTHLY_RANDOM_JOB: 2,
   FINISH_ROUND_JOB: 2,
 };
 @Injectable()
@@ -29,45 +29,66 @@ export class RoundSchedule {
     this.finishRoundsJob();
   }
 
-  @Cron(CronExpression.EVERY_10_MINUTES)
   async executeRandomDailyRoundsJob() {
     await this.roundQueue.add(
       DAILY_RANDOM_JOB,
       {
         pType: PoolType.DAY,
       },
-      { jobId: DAILY_RANDOM_JOB, priority: JobPriority.DAILY_RANDOM_JOB },
+      {
+        repeat: {
+          every: 10 * 60 * 1000,
+          tz: 'Asia/Ho_Chi_Minh',
+        },
+        jobId: DAILY_RANDOM_JOB,
+        priority: JobPriority.DAILY_RANDOM_JOB,
+      },
     );
   }
 
-  @Cron(CronExpression.EVERY_30_MINUTES)
   async executeRandomWeeklyRoundsJob() {
     await this.roundQueue.add(
       WEEKLY_RANDOM_JOB,
       {
         pType: PoolType.WEEK,
       },
-      { jobId: WEEKLY_RANDOM_JOB, priority: JobPriority.WEEKLY_RANDOM_JOB },
+      {
+        repeat: {
+          every: 30 * 60 * 1000,
+          tz: 'Asia/Ho_Chi_Minh',
+        },
+        jobId: WEEKLY_RANDOM_JOB,
+        priority: JobPriority.WEEKLY_RANDOM_JOB,
+      },
     );
   }
 
-  @Cron(CronExpression.EVERY_HOUR)
   async executeRandomMonthlyRoundsJob() {
     await this.roundQueue.add(
       MONTHLY_RANDOM_JOB,
       {
         pType: PoolType.MONTH,
       },
-      { jobId: MONTHLY_RANDOM_JOB, priority: JobPriority.MONTHLY_RANDOM_JOB },
+      {
+        repeat: {
+          every: 60 * 60 * 1000,
+          tz: 'Asia/Ho_Chi_Minh',
+        },
+        jobId: MONTHLY_RANDOM_JOB,
+        priority: JobPriority.MONTHLY_RANDOM_JOB,
+      },
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
   async finishRoundsJob() {
     await this.roundQueue.add(
       FINISH_ROUND_JOB,
       {},
       {
+        repeat: {
+          every: 1 * 60 * 1000,
+          tz: 'Asia/Ho_Chi_Minh',
+        },
         jobId: FINISH_ROUND_JOB,
         priority: JobPriority.FINISH_ROUND_JOB,
       },

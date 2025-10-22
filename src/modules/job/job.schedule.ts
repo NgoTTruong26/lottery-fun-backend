@@ -167,7 +167,7 @@ export class JobSchedule {
     );
   }
 
-  @Cron(CronExpression.EVERY_30_SECONDS)
+  @Cron(CronExpression.EVERY_MINUTE)
   async syncContractEvent() {
     await this.jobQueue.add(
       SYNC_CONTRACT_EVENT_JOB,
