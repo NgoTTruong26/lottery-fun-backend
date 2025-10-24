@@ -345,14 +345,55 @@ export class RoundService {
     return result;
   }
 
-  latest(pool_type: PoolType) {
-    return this.roundModel
-      .findOne({ pool_type: Number(pool_type) })
-      .select('round_id winning_numbers finish_time pool_balance tickets_total')
-      .sort({
-        finish_time: -1,
-      })
-      .lean();
+  async latest(pool_type: PoolType, address?: string) {
+    const pipeline: any[] = [
+      { $match: { pool_type: Number(pool_type), finish_time: { $gt: 0 } } },
+      { $sort: { finish_time: -1 } },
+      { $limit: 1 },
+      {
+        $project: {
+          round_id: 1,
+          winning_numbers: 1,
+          finish_time: 1,
+          pool_balance: 1,
+          tickets_total: 1,
+          pool_type: 1,
+        },
+      },
+    ];
+    if (address) {
+      pipeline.push(
+        {
+          $lookup: {
+            from: 'tickets',
+            let: { roundId: '$round_id', poolType: '$pool_type' },
+            pipeline: [
+              {
+                $match: {
+                  $expr: {
+                    $and: [
+                      { $eq: ['$round_id', '$$roundId'] },
+                      { $eq: ['$pool_type', '$$poolType'] },
+                      { $eq: ['$address', address] },
+                    ],
+                  },
+                },
+              },
+              { $count: 'count' },
+            ],
+            as: 'my_tickets',
+          },
+        },
+        {
+          $addFields: {
+            my_tickets_count: { $ifNull: [{ $first: '$my_tickets.count' }, 0] },
+          },
+        },
+        { $project: { my_tickets: 0 } },
+      );
+    }
+    const [result] = await this.roundModel.aggregate(pipeline);
+    return result;
   }
 
   currentRound(pool_type: PoolType) {
