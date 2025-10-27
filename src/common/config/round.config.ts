@@ -1,14 +1,16 @@
+import { EVERY_1D_MS, EVERY_30D_MS, EVERY_7D_MS } from '../constants';
+
 export const roundConfig = {
   0: {
     label: 'DAILY',
-    durationMs: 10 * 60 * 1000, // 10 minutes
+    durationMs: EVERY_1D_MS, // 1 day
   },
   1: {
     label: 'WEEKLY',
-    durationMs: 30 * 60 * 1000, // 30 minutes
+    durationMs: EVERY_7D_MS, // 7 days
   },
   2: {
     label: 'MONTHLY',
-    durationMs: 60 * 60 * 1000, // 60 minutes
+    durationMs: EVERY_30D_MS, // 30 days
   },
 };
