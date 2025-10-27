@@ -27,7 +27,9 @@ export class RoundService {
     private readonly logService: LogService,
     @InjectConnection()
     private readonly connection: Connection,
-  ) {}
+  ) {
+    this.initializeRoundInfo();
+  }
 
   bulkUpdateRounds(bulkUpdate: any[], session?: ClientSession) {
     return this.roundModel.bulkWrite(bulkUpdate, { session });
@@ -200,8 +202,33 @@ export class RoundService {
     }
   }
 
+  initializeRoundInfo() {
+    return Promise.all(
+      Object.keys(roundConfig).map(async (key) => {
+        const pType = Number(key) as PoolType;
+        const roundConfigItem = roundConfig[pType];
+        return this.roundInfoModel.findOneAndUpdate(
+          {
+            pool_type: pType,
+          },
+          {
+            $setOnInsert: {
+              round_synced: 0,
+              round_finish_at: new Date(
+                new Date().setUTCHours(roundConfigItem.hourToStart, 0, 0, 0) +
+                  roundConfigItem.durationMs,
+              ),
+            },
+          },
+          { upsert: true, returnDocument: 'after' },
+        );
+      }),
+    );
+  }
+
   async syncWeb3Rounds(pType: PoolType) {
     if (pType === undefined) return;
+    const roundConfigItem = roundConfig[pType];
     try {
       const roundInfo = await this.roundInfoModel.findOneAndUpdate(
         {
