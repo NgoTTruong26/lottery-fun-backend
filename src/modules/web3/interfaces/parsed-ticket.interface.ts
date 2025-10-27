@@ -4,6 +4,7 @@ export interface IGetTicket {
 }
 
 export interface IParsedTicket {
+  ticketId: number;
   owner: string;
   roundId: number;
   numbers: number[];

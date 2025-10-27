@@ -138,12 +138,11 @@ export class Web3Service {
       const data = (await this.lotteryFunContract.methods
         .getUserTicketByIds(ticketIds)
         .call()) as IParsedTicket[];
-
       if (!data?.length) return [];
 
       const tickets = data
-        .map((ticket, index) => ({
-          ticket_id: start + index,
+        .map((ticket) => ({
+          ticket_id: Number(ticket.ticketId),
           address: ticket.owner,
           round_id: Number(ticket.roundId),
           picked_numbers: ticket.numbers.map(Number),
@@ -152,7 +151,6 @@ export class Web3Service {
           buy_time: Number(ticket.buyTime),
         }))
         .filter((t) => t.address !== ZERO_ADDRESS);
-
       return tickets;
     } catch (error) {
       console.error('Error fetching tickets:', error);
