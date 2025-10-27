@@ -43,10 +43,10 @@ export class TicketService {
           as: 'round',
         },
       },
-      { $match: { 'round.finish_time': { $gt: 0 } } },
       { $unwind: '$round' },
       {
         $match: {
+          'round.finish_time': { $gt: 0 },
           $expr: { $eq: ['$round.pool_type', '$pool_type'] },
         },
       },
@@ -57,7 +57,9 @@ export class TicketService {
 
   getUnsettledTickets() {
     return this.ticketModel.aggregate([
-      { $match: { is_checked: false, is_calc_reward: false } },
+      {
+        $match: { is_checked: false, is_calc_reward: false },
+      },
       {
         $lookup: {
           from: 'rounds',
@@ -66,10 +68,10 @@ export class TicketService {
           as: 'round',
         },
       },
-      { $match: { 'round.finish_time': { $gt: 0 } } },
       { $unwind: '$round' },
       {
         $match: {
+          'round.finish_time': { $gt: 0 },
           $expr: { $eq: ['$round.pool_type', '$pool_type'] },
         },
       },

@@ -188,7 +188,6 @@ export class SyncEventService {
             is_claimed: true,
           },
         },
-        upsert: true,
       },
     });
 
