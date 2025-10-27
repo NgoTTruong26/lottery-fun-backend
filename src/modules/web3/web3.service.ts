@@ -131,7 +131,7 @@ export class Web3Service {
       if (start >= end) return [];
 
       const ticketIds = Array.from(
-        { length: end - start },
+        { length: end - start + 1 },
         (_, i) => start + i,
       );
 
