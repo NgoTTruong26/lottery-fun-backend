@@ -549,4 +549,8 @@ export class TicketService {
       throw error;
     }
   }
+
+  countTicketsByRound(pool_type: PoolType, round_id: number) {
+    return this.ticketModel.countDocuments({ pool_type, round_id });
+  }
 }

@@ -420,6 +420,12 @@ export class RoundService {
       );
     }
     const [result] = await this.roundModel.aggregate(pipeline);
+    const nextRound = Number(result.round_id) + 1;
+    const ticketCounts = await this.ticketService.countTicketsByRound(
+      result.pool_type,
+      nextRound,
+    );
+    result.next_round_tickets_count = ticketCounts;
     return result;
   }
 
