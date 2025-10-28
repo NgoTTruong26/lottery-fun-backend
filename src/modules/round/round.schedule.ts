@@ -31,6 +31,7 @@ export class RoundSchedule {
   }
 
   // 3 PM every day
+  @Cron('0 15 * * *', { timeZone: 'UTC' })
   async executeRandomDailyRoundsJob() {
     await this.roundQueue.add(
       DAILY_RANDOM_JOB,
@@ -38,10 +39,6 @@ export class RoundSchedule {
         pType: PoolType.DAY,
       },
       {
-        repeat: {
-          every: EVERY_1D_MS,
-          startDate: new Date().setUTCHours(15, 0, 0, 0),
-        },
         jobId: DAILY_RANDOM_JOB,
         priority: JobPriority.DAILY_RANDOM_JOB,
       },
@@ -49,6 +46,7 @@ export class RoundSchedule {
   }
 
   // 6 PM every 7 days
+  @Cron('0 18 */7 * *', { timeZone: 'UTC' })
   async executeRandomWeeklyRoundsJob() {
     await this.roundQueue.add(
       WEEKLY_RANDOM_JOB,
@@ -56,10 +54,6 @@ export class RoundSchedule {
         pType: PoolType.WEEK,
       },
       {
-        repeat: {
-          every: EVERY_7D_MS,
-          startDate: new Date().setUTCHours(18, 0, 0, 0),
-        },
         jobId: WEEKLY_RANDOM_JOB,
         priority: JobPriority.WEEKLY_RANDOM_JOB,
       },
@@ -67,6 +61,7 @@ export class RoundSchedule {
   }
 
   // 9 PM every month
+  @Cron('0 21 1 * *', { timeZone: 'UTC' })
   async executeRandomMonthlyRoundsJob() {
     await this.roundQueue.add(
       MONTHLY_RANDOM_JOB,
@@ -74,10 +69,6 @@ export class RoundSchedule {
         pType: PoolType.MONTH,
       },
       {
-        repeat: {
-          every: EVERY_30D_MS,
-          startDate: new Date().setUTCHours(21, 0, 0, 0),
-        },
         jobId: MONTHLY_RANDOM_JOB,
         priority: JobPriority.MONTHLY_RANDOM_JOB,
       },
