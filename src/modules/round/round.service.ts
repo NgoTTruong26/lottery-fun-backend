@@ -12,6 +12,7 @@ import {
   RoundInfoDocument,
 } from './schemas/round-info.schema';
 import { ROUND_MODEL, RoundDocument } from './schemas/round.schema';
+import { calcNextRoundFinishAtUtil } from './utils/schedule';
 
 @Injectable()
 export class RoundService {
@@ -214,10 +215,7 @@ export class RoundService {
           {
             $setOnInsert: {
               round_synced: 0,
-              round_finish_at: new Date(
-                new Date().setUTCHours(roundConfigItem.hourToStart, 0, 0, 0) +
-                  roundConfigItem.durationMs,
-              ),
+              round_finish_at: calcNextRoundFinishAtUtil(pType),
             },
           },
           { upsert: true, returnDocument: 'after' },
@@ -420,12 +418,15 @@ export class RoundService {
       );
     }
     const [result] = await this.roundModel.aggregate(pipeline);
-    const nextRound = Number(result.round_id) + 1;
-    const ticketCounts = await this.ticketService.countTicketsByRound(
-      result.pool_type,
-      nextRound,
-    );
-    result.next_round_tickets_count = ticketCounts;
+    if (result && result.round_id) {
+      const nextRound = Number(result.round_id) + 1;
+      const ticketCounts = await this.ticketService.countTicketsByRound(
+        result.pool_type,
+        nextRound,
+      );
+      result.next_round_tickets_count = ticketCounts;
+    }
+
     return result;
   }
 
@@ -444,8 +445,7 @@ export class RoundService {
       const tx = await this.web3Service.requestNumber(pool_type);
       if (!tx) return;
       const now = new Date();
-      const { durationMs } = roundConfig[pool_type];
-      const finishTime = new Date(now.getTime() + durationMs);
+      const finishTime = calcNextRoundFinishAtUtil(pool_type);
       await this.roundInfoModel.findOneAndUpdate(
         {
           pool_type,
