@@ -365,7 +365,12 @@ export class RoundService {
           ],
         },
       },
-      { $unwind: '$round' },
+      {
+        $unwind: {
+          path: '$round',
+          preserveNullAndEmptyArrays: true,
+        },
+      },
     ]);
     return result;
   }
