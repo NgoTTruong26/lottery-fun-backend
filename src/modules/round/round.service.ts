@@ -423,16 +423,23 @@ export class RoundService {
       );
     }
     const [result] = await this.roundModel.aggregate(pipeline);
-    if (result && result.round_id) {
-      const nextRound = Number(result.round_id) + 1;
-      const ticketCounts = await this.ticketService.countTicketsByRound(
-        result.pool_type,
-        nextRound,
-      );
-      result.next_round_tickets_count = ticketCounts;
-    }
+    const nextRound = result?.round_id ? Number(result?.round_id) + 1 : 0;
+    const ticketCounts = await this.ticketService.countTicketsByRound(
+      pool_type,
+      nextRound,
+    );
 
-    return result;
+    const roundInfo = await this.roundInfoModel
+      .findOne({
+        pool_type: Number(pool_type),
+      })
+      .select('round_finish_at round_start_at')
+      .lean();
+    return {
+      ...result,
+      ...roundInfo,
+      next_round_tickets_count: ticketCounts,
+    };
   }
 
   currentRound(pool_type: PoolType) {
