@@ -423,7 +423,8 @@ export class RoundService {
       );
     }
     const [result] = await this.roundModel.aggregate(pipeline);
-    const nextRound = result?.round_id ? Number(result?.round_id) + 1 : 0;
+    const nextRound =
+      result?.round_id !== undefined ? Number(result?.round_id) + 1 : 0;
     const ticketCounts = await this.ticketService.countTicketsByRound(
       pool_type,
       nextRound,
