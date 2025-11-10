@@ -455,21 +455,27 @@ export class RoundService {
   async executeRandomNumberInRound(pool_type: PoolType) {
     if (pool_type === undefined) return;
     try {
-      const tx = await this.web3Service.requestNumber(pool_type);
-      if (!tx) return;
+      // const tx = await this.web3Service.requestNumber(pool_type);
+      // if (!tx) return;
       const now = new Date();
+      this.logService.logError(now, 'executeRandomNumberInRound - temp log');
       const finishTime = calcNextRoundFinishAtUtil(pool_type);
-      await this.roundInfoModel.findOneAndUpdate(
-        {
-          pool_type,
-        },
-        {
-          round_start_at: now,
-          round_finish_at: finishTime,
-          request_random_number_tx: tx,
-        },
-        {},
+      this.logService.logError(
+        finishTime,
+        'executeRandomNumberInRound - temp log',
       );
+
+      // await this.roundInfoModel.findOneAndUpdate(
+      //   {
+      //     pool_type,
+      //   },
+      //   {
+      //     round_start_at: now,
+      //     round_finish_at: finishTime,
+      //     request_random_number_tx: tx,
+      //   },
+      //   {},
+      // );
     } catch (error) {
       await this.logService.logError(error, 'excuteGenerateNumberInRound');
       throw error;
