@@ -458,11 +458,14 @@ export class RoundService {
       // const tx = await this.web3Service.requestNumber(pool_type);
       // if (!tx) return;
       const now = new Date();
-      this.logService.logError(now, 'executeRandomNumberInRound - temp log');
+      this.logService.logError(
+        now,
+        `executeRandomNumberInRound - temp log ${now.toISOString()}`,
+      );
       const finishTime = calcNextRoundFinishAtUtil(pool_type);
       this.logService.logError(
         finishTime,
-        'executeRandomNumberInRound - temp log',
+        `executeRandomNumberInRound - temp log finishTime ${finishTime.toISOString()}`,
       );
 
       // await this.roundInfoModel.findOneAndUpdate(
