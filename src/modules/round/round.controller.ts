@@ -45,12 +45,4 @@ export class RoundController {
   currentRound(@Query() requestPoolTypeDto: RequestPoolTypeDto) {
     return this.roundService.currentRound(requestPoolTypeDto.pool_type);
   }
-
-  @Public()
-  @Get('execute-random-number')
-  executeRandomNumberInRound(@Query() requestPoolTypeDto: RequestPoolTypeDto) {
-    return this.roundService.executeRandomNumberInRound(
-      requestPoolTypeDto.pool_type,
-    );
-  }
 }

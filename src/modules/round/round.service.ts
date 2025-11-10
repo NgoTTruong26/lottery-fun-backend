@@ -455,88 +455,21 @@ export class RoundService {
   async executeRandomNumberInRound(pool_type: PoolType) {
     if (pool_type === undefined) return;
     try {
+      const tx = await this.web3Service.requestNumber(pool_type);
+      if (!tx) return;
       const now = new Date();
-      let pType = pool_type;
-      let finishTime = () => {
-        const hour = roundConfig[pType].hourToStart; // 15, 18, 21
-        const year = now.getUTCFullYear();
-        const month = now.getUTCMonth();
-        const date = now.getUTCDate();
-        const day = now.getUTCDay(); // 0=Sun..6=Sat
-        const nowMs = now.getTime();
-        this.logService.logError(
-          '',
-          `executeRandomNumberInRound - temp log nowMs ${nowMs}`,
-        );
-        this.logService.logError(
-          '',
-          `executeRandomNumberInRound - temp log pType ${pType}`,
-        );
-
-        if (pType === PoolType.DAY) {
-          const baseMs = Date.UTC(year, month, date, hour, 0, 0, 0);
-          this.logService.logError(
-            '',
-            `executeRandomNumberInRound - temp log day baseMs ${baseMs}`,
-          );
-          return new Date(
-            baseMs > nowMs ? baseMs : baseMs + 24 * 60 * 60 * 1000,
-          );
-        }
-
-        if (pType === PoolType.WEEK) {
-          const daysUntilMonday = (1 - day + 7) % 7; // 0..6
-          const targetMs = Date.UTC(
-            year,
-            month,
-            date + daysUntilMonday,
-            hour,
-            0,
-            0,
-            0,
-          );
-          if (daysUntilMonday === 0 && targetMs <= nowMs) {
-            return new Date(targetMs + 7 * 24 * 60 * 60 * 1000);
-          }
-          return new Date(targetMs);
-        }
-
-        // PoolType.MONTH
-        const firstThisMonthMs = Date.UTC(year, month, 1, hour, 0, 0, 0);
-        if (firstThisMonthMs > nowMs) {
-          return new Date(firstThisMonthMs);
-        }
-        const firstNextMonthMs = Date.UTC(year, month + 1, 1, hour, 0, 0, 0);
-        return new Date(firstNextMonthMs);
-      };
-      this.logService.logError(
-        finishTime,
-        `executeRandomNumberInRound - temp log finishTime ${finishTime().toISOString()}`,
+      const finishTime = calcNextRoundFinishAtUtil(pool_type, now);
+      await this.roundInfoModel.findOneAndUpdate(
+        {
+          pool_type,
+        },
+        {
+          round_start_at: now,
+          round_finish_at: finishTime,
+          request_random_number_tx: tx,
+        },
+        {},
       );
-      // const tx = await this.web3Service.requestNumber(pool_type);
-      // if (!tx) return;
-      // const now = new Date();
-      // this.logService.logError(
-      //   now,
-      //   `executeRandomNumberInRound - temp log ${now.toISOString()}`,
-      // );
-      // const finishTime = calcNextRoundFinishAtUtil(pool_type);
-      // this.logService.logError(
-      //   finishTime,
-      //   `executeRandomNumberInRound - temp log finishTime ${finishTime.toISOString()}`,
-      // );
-
-      // await this.roundInfoModel.findOneAndUpdate(
-      //   {
-      //     pool_type,
-      //   },
-      //   {
-      //     round_start_at: now,
-      //     round_finish_at: finishTime,
-      //     request_random_number_tx: tx,
-      //   },
-      //   {},
-      // );
     } catch (error) {
       await this.logService.logError(error, 'excuteGenerateNumberInRound');
       throw error;
