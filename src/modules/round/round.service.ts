@@ -475,4 +475,25 @@ export class RoundService {
       throw error;
     }
   }
+
+  async backupOverdueRounds() {
+    const now = new Date();
+
+    try {
+      const overdueRounds = await this.roundInfoModel.find({});
+      if (!overdueRounds.length) return;
+
+      for (const roundInfo of overdueRounds) {
+        const round_finish_at = new Date(roundInfo.round_finish_at);
+        // set 5 minutes buffer time
+        round_finish_at.setMinutes(round_finish_at.getMinutes() + 5);
+        if (now > round_finish_at) {
+          await this.executeRandomNumberInRound(roundInfo.pool_type);
+        }
+      }
+    } catch (error) {
+      await this.logService.logError(error, 'backupRoundFinish');
+      throw error;
+    }
+  }
 }

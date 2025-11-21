@@ -1,5 +1,6 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import {
+  BACKUP_OVERDUE_ROUND_JOB,
   DAILY_RANDOM_JOB,
   MONTHLY_RANDOM_JOB,
   ROUND_PROCESSOR,
@@ -26,6 +27,11 @@ export class RoundProcessor extends WorkerHost {
       // execute finish round
       case FINISH_ROUND_JOB:
         await this.roundService.executeFinishRounds();
+        break;
+
+      // backup overdue round
+      case BACKUP_OVERDUE_ROUNDS_JOB:
+        await this.roundService.backupOverdueRounds();
         break;
     }
   }

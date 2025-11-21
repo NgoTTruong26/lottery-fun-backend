@@ -8,6 +8,7 @@ import {
   MONTHLY_RANDOM_JOB,
   ROUND_PROCESSOR,
   WEEKLY_RANDOM_JOB,
+  BACKUP_OVERDUE_ROUNDS_JOB,
 } from 'src/common/constants/jobs/round';
 import { PoolType } from 'src/common/enums/pool-type.enum';
 
@@ -16,6 +17,7 @@ const JobPriority = {
   WEEKLY_RANDOM_JOB: 1,
   MONTHLY_RANDOM_JOB: 2,
   FINISH_ROUND_JOB: 2,
+  BACKUP_OVERDUE_ROUNDS_JOB: 3,
 };
 @Injectable()
 export class RoundSchedule {
@@ -77,6 +79,18 @@ export class RoundSchedule {
       {
         jobId: FINISH_ROUND_JOB,
         priority: JobPriority.FINISH_ROUND_JOB,
+      },
+    );
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  async backupOverdueRounds() {
+    await this.roundQueue.add(
+      BACKUP_OVERDUE_ROUNDS_JOB,
+      {},
+      {
+        jobId: BACKUP_OVERDUE_ROUNDS_JOB,
+        priority: JobPriority.BACKUP_OVERDUE_ROUNDS_JOB,
       },
     );
   }
