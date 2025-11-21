@@ -1,6 +1,6 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import {
-  BACKUP_OVERDUE_ROUND_JOB,
+  BACKUP_OVERDUE_ROUNDS_JOB,
   DAILY_RANDOM_JOB,
   MONTHLY_RANDOM_JOB,
   ROUND_PROCESSOR,
