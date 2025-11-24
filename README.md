@@ -1,73 +1,75 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Lottery Fun Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A NestJS-based lottery system with round management, ticket processing, and scheduled job execution.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- **Round Management**: Daily, weekly, and monthly lottery rounds
+- **Ticket Processing**: User ticket purchases and validation
+- **Scheduled Jobs**: Automated round generation and number drawing
+- **Authentication**: User authentication and authorization
+- **Background Processing**: Queue-based job processing with Redis
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tech Stack
 
-## Installation
+- **Framework**: NestJS with TypeScript
+- **Database**: MongoDB with Mongoose
+- **Queue**: BullMQ with Redis
+- **Authentication**: JWT-based auth
+- **Scheduling**: Cron jobs for automated tasks
 
-```bash
-$ yarn install
-```
+## Prerequisites
 
-## Running the app
+- Docker and Docker Compose installed
+- Environment variables configured in `.env` file
+
+## Environment Setup
+
+1. Create your `.env` file based on `.env.example`:
 
 ```bash
-# development
-$ yarn run start
-
-# watch mode
-$ yarn run start:dev
-
-# production mode
-$ yarn run start:prod
+cp .env.example .env
 ```
 
-## Test
+2. Configure required environment variables in .env:
 
-```bash
-# unit tests
-$ yarn run test
+## Deployment
 
-# e2e tests
-$ yarn run test:e2e
+Step 1: Start Infrastructure Services
+Start MongoDB, Redis, and Redis Commander first:
 
-# test coverage
-$ yarn run test:cov
-```
+docker-compose -f docker-compose.bridge.yaml up -d
 
-## Support
+This will start:
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+MongoDB: Database server with replica set configuration
+Redis: Cache and queue storage
+Redis Commander: Web UI for Redis monitoring (accessible at http://localhost:8082)
 
-## Stay in touch
+Step 2: Start Application Services
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Start the backend API and job processor:
 
-## License
+docker-compose up -d --build
 
-Nest is [MIT licensed](LICENSE).
+This will start:
+
+lottery-fun-backend: Main API server
+lottery-fun-job: Background job processor for scheduled tasks
+
+Step 3: Verify Deployment
+Check that all services are running:
+docker ps
+
+You should see 5 containers:
+
+mongo
+redis
+redis-commander
+lottery-fun-backend
+lottery-fun-job
+
+Step 4: Health Checks
+API Health: curl http://localhost:3000/health
+Redis UI: Open http://localhost:8082 in browser
+Check logs: docker logs lottery-fun-backend and docker logs lottery-fun-job
