@@ -36,40 +36,31 @@ cp .env.example .env
 ## Deployment
 
 Step 1: Start Infrastructure Services
-Start MongoDB, Redis, and Redis Commander first:
-
-docker-compose -f docker-compose.bridge.yaml up -d
-
-This will start:
-
-MongoDB: Database server with replica set configuration
-Redis: Cache and queue storage
-Redis Commander: Web UI for Redis monitoring (accessible at http://localhost:8082)
-
-Step 2: Start Application Services
-
-Start the backend API and job processor:
+Start MongoDB, Redis, Redis Commander, backend API and job processor :
 
 docker-compose up -d --build
 
 This will start:
 
-lottery-fun-backend: Main API server
-lottery-fun-job: Background job processor for scheduled tasks
+- MongoDB: Database server with replica set configuration
+- Redis: Cache and queue storage
+- Redis Commander: Web UI for Redis monitoring (accessible at http://localhost:8082)
+- lottery-fun-backend: Main API server
+- lottery-fun-job: Background job processor for scheduled tasks
 
-Step 3: Verify Deployment
+Step 2: Verify Deployment
 Check that all services are running:
 docker ps
 
 You should see 5 containers:
 
-mongo
-redis
-redis-commander
-lottery-fun-backend
-lottery-fun-job
+- mongo
+- redis
+- redis-commander
+- lottery-fun-backend
+- lottery-fun-job
 
-Step 4: Health Checks
+Step 3: Health Checks
 API Health: curl http://localhost:3000/health
 Redis UI: Open http://localhost:8082 in browser
 Check logs: docker logs lottery-fun-backend and docker logs lottery-fun-job
