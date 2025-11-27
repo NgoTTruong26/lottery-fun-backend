@@ -64,3 +64,21 @@ Step 3: Health Checks
 API Health: curl http://localhost:3000/health
 Redis UI: Open http://localhost:8082 in browser
 Check logs: docker logs lottery-fun-backend and docker logs lottery-fun-job
+
+Job Schedule Configuration
+The backend uses NestJS Scheduler and BullMQ to run automated jobs. Job times are set with the @Cron() decorator in:
+src/modules/round/round.schedule.ts
+
+| Job                         | Time (UTC)   | Description           |
+| --------------------------- | ------------ | --------------------- |
+| `DAILY_RANDOM_JOB`          | 15:00        | Draw daily rounds     |
+| `WEEKLY_RANDOM_JOB`         | 18:00 Mon    | Draw weekly rounds    |
+| `MONTHLY_RANDOM_JOB`        | 21:00 1st    | Draw monthly rounds   |
+
+How to Change Time
+
+Edit the cron string in the @Cron() decorator.
+Example: Change daily job to 17:30 UTC:
+@Cron('30 17 * * *', { timeZone: 'UTC' })
+
+
